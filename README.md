@@ -16,8 +16,7 @@ Here are some ideas to get you started:
 -->
 
 
-- 💼 I'm currently working for [CodeWave](https://github.com/netease-lcap)
-- 🌱 I'm currently learning Rust
+- 💼 [CodeWave](https://github.com/netease-lcap)
 - ❤️ Basketball
 - 🎮 NBA2K, League of Legends
 
