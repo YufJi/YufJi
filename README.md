@@ -20,4 +20,4 @@ Here are some ideas to get you started:
 - ❤️ Basketball
 - 🎮 NBA2K, League of Legends
 
-![GitHub stats](https://github-readme-stats.vercel.app/api?username=YufJi&show_icons=true&theme=transparent)
+![GitHub stats](https://github-stats-extended.vercel.app/api?username=YufJi&show_icons=true&theme=transparent)
