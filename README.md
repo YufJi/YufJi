@@ -19,14 +19,6 @@ Here are some ideas to get you started:
 - 💼 [CodeWave](https://github.com/netease-lcap)
 - ❤️ Basketball
 - 🎮 NBA2K, League of Legends
+- ✉️ [简历](https://yufji.github.io/YufJi/)
 
 ![GitHub stats](https://github-stats-extended.vercel.app/api?username=YufJi&show_icons=true&theme=transparent)
-
----
-
-## 简历站点
-
-- 线上地址：<https://yufji.github.io/YufJi/>
-- 内容源：`简历/` 下的 Markdown，站点文案与之一一对应
-- 本地开发：`pnpm install && pnpm dev`
-- 构建部署：推送到 `main` 后由 `.github/workflows/deploy.yml` 构建并发布到 GitHub Pages
