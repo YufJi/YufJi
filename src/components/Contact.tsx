@@ -36,8 +36,13 @@ export function Contact() {
           <button type="button" className="btn" onClick={handleCopy}>
             {copyState === 'done' ? '已复制 ✓' : copyState === 'failed' ? '复制失败，请手动选择' : '复制邮箱'}
           </button>
-          <button type="button" className="btn btn--ghost" onClick={() => window.print()}>
-            打印 / 存 PDF
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => window.print()}
+            title="在打印窗口中选「另存为 PDF」，PDF 将包含 4 个项目的完整详情"
+          >
+            导出 PDF（含项目详情）
           </button>
           <a
             className="btn btn--ghost"

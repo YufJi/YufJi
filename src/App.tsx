@@ -5,6 +5,7 @@ import { Contact } from './components/Contact'
 import { Experience } from './components/Experience'
 import { Hero } from './components/Hero'
 import { Keywords } from './components/Keywords'
+import { PrintProjects } from './components/PrintProjects'
 import { ProjectDrawer } from './components/ProjectDrawer'
 import { Projects } from './components/Projects'
 import { SectionHeading } from './components/SectionHeading'
@@ -37,6 +38,25 @@ export default function App() {
   }, [])
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
+
+  // 打印 / 存 PDF 时给文件一个明确的默认名
+  useEffect(() => {
+    let previousTitle = document.title
+    const handleBeforePrint = () => {
+      previousTitle = document.title
+      document.title = `${profile.name}-${profile.role}-简历`
+    }
+    const handleAfterPrint = () => {
+      document.title = previousTitle
+    }
+
+    window.addEventListener('beforeprint', handleBeforePrint)
+    window.addEventListener('afterprint', handleAfterPrint)
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint)
+      window.removeEventListener('afterprint', handleAfterPrint)
+    }
+  }, [])
 
   const goToSection = useCallback((id: string) => {
     window.history.pushState(null, '', `#${id}`)
@@ -117,6 +137,7 @@ export default function App() {
             note="4 个深度案例 · 点击查看全文"
           />
           <Projects onOpen={openProject} />
+          <PrintProjects />
         </section>
 
         <section className="section container" id="keywords" aria-labelledby="keywords-title">

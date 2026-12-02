@@ -2,9 +2,14 @@
    打印 / 导出 PDF：把暗色主题翻成白底，隐藏所有交互外壳。
    招聘方常用「打印为 PDF」，因此这里保证内容完整、可读、不被裁切。
    ========================================================================== */
+.print-only {
+  display: none;
+}
+
 @media print {
   @page {
-    margin: 14mm 14mm 14mm;
+    size: A4;
+    margin: 14mm;
   }
 
   :root {
@@ -24,6 +29,8 @@
   }
 
   html {
+    background: #fff !important;
+    color-scheme: light;
     scrollbar-gutter: auto;
     scroll-behavior: auto;
   }
@@ -60,10 +67,22 @@
   .hero__actions,
   .hero__status-sep,
   .text-link,
-  .project-row__arrow,
+  .project-list,
   .footer__meta,
   .btn {
     display: none !important;
+  }
+
+  #projects {
+    break-before: page;
+  }
+
+  #projects .sec-note {
+    display: none;
+  }
+
+  .print-only {
+    display: block !important;
   }
 
   a {
@@ -134,6 +153,8 @@
 
   .sec-head {
     margin-bottom: 12pt;
+    break-inside: avoid;
+    break-after: avoid;
   }
 
   .sec-kicker::after {
@@ -150,7 +171,6 @@
   }
 
   .adv,
-  .project-row,
   .contact__panel {
     background: #fff;
     border-color: var(--line-strong);
@@ -160,13 +180,11 @@
     padding: 12pt;
   }
 
-  .adv::before,
-  .project-row::before {
+  .adv::before {
     display: none;
   }
 
-  .adv:hover,
-  .project-row:hover {
+  .adv:hover {
     background: #fff;
     transform: none;
   }
@@ -174,14 +192,6 @@
   .adv__title,
   .adv__text,
   .adv__tags li,
-  .project-row__name,
-  .project-row__tagline,
-  .project-row__period,
-  .project-row__duration,
-  .project-row__index,
-  .project-row__file,
-  .fact-chip,
-  .fact-chip b,
   .contact__title,
   .contact__cmd,
   .contact__desc,
@@ -204,10 +214,6 @@
     color: var(--fg);
   }
 
-  .fact-chip b {
-    color: var(--warm);
-  }
-
   .exp__dot {
     background: #fff;
     box-shadow: none;
@@ -218,8 +224,7 @@
     border-left-color: var(--line);
   }
 
-  .points li::before,
-  .doc-list li::before {
+  .points li::before {
     color: var(--accent);
   }
 
@@ -231,30 +236,6 @@
   .contact__panel {
     background: #fff;
     padding: 16pt;
-  }
-
-  .project-row {
-    grid-template-columns: 26px minmax(0, 1fr) auto;
-    gap: 10px;
-    padding: 10pt 12pt;
-  }
-
-  .project-row__index {
-    position: static;
-    padding-top: 3px;
-  }
-
-  .project-row__headline {
-    padding-right: 0;
-  }
-
-  .project-row__side {
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-start;
-    width: auto;
-    padding-top: 0;
-    border-top: 0;
   }
 
   .footer {
@@ -269,9 +250,208 @@
 
   .exp,
   .adv,
-  .project-row,
   .education,
   .contact__panel {
     break-inside: avoid;
+  }
+  /* ---------- 打印版项目详情 ---------- */
+  .print-projects__note {
+    margin-bottom: 10pt;
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    letter-spacing: 0.06em;
+    color: var(--fg-mute);
+  }
+
+  .print-project + .print-project {
+    break-before: page;
+  }
+
+  .print-project__head {
+    padding-bottom: 8pt;
+    border-bottom: 1px solid var(--line-strong);
+    break-inside: avoid;
+  }
+
+  .print-project__kicker {
+    font-family: var(--mono);
+    font-size: 8pt;
+    letter-spacing: 0.08em;
+    color: var(--fg-mute);
+  }
+
+  .print-project__title {
+    margin-top: 4pt;
+    font-size: 20pt;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: #000;
+  }
+
+  .print-project__role {
+    margin-top: 2pt;
+    font-family: var(--mono);
+    font-size: 9pt;
+    color: var(--accent);
+  }
+
+  .print-project__summary {
+    margin-top: 6pt;
+    font-size: 9.6pt;
+    line-height: 1.65;
+    color: var(--fg-dim);
+    text-wrap: pretty;
+  }
+
+  .print-project__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 8pt;
+    border: 1px solid var(--line);
+    background: var(--line);
+    break-inside: avoid;
+  }
+
+  .print-project__stats li {
+    padding: 6pt 8pt;
+    background: #fff;
+  }
+
+  .print-stat__value {
+    font-family: var(--mono);
+    font-size: 9.5pt;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--warm);
+  }
+
+  .print-stat__label {
+    margin-top: 2pt;
+    font-size: 8pt;
+    color: var(--fg-dim);
+  }
+
+  .print-stat__note {
+    margin-top: 1pt;
+    font-family: var(--mono);
+    font-size: 7.5pt;
+    color: var(--fg-mute);
+  }
+
+  .print-project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3pt 14pt;
+    margin-top: 6pt;
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--fg-dim);
+  }
+
+  .print-project__links span {
+    overflow-wrap: anywhere;
+  }
+
+  .print-project__body {
+    margin-top: 4pt;
+  }
+
+  .print-sec {
+    padding-top: 9pt;
+  }
+
+  .print-sec + .print-sec {
+    margin-top: 2pt;
+    border-top: 1px solid var(--line);
+  }
+
+  .print-sec__title {
+    font-size: 10.5pt;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #000;
+    break-after: avoid;
+  }
+
+  .print-lead {
+    margin-top: 4pt;
+    padding: 5pt 8pt;
+    border-left: 2px solid var(--line-strong);
+    background: #f5f7f8;
+    font-size: 8.8pt;
+    line-height: 1.6;
+    color: var(--fg-dim);
+    break-inside: avoid;
+  }
+
+  .print-p {
+    margin-top: 4pt;
+    font-size: 9.2pt;
+    line-height: 1.6;
+    color: var(--fg-dim);
+  }
+
+  .print-list {
+    display: grid;
+    gap: 2pt;
+    margin-top: 4pt;
+    padding: 0;
+    list-style: none;
+  }
+
+  .print-list li {
+    position: relative;
+    padding-left: 9pt;
+    font-size: 9.2pt;
+    line-height: 1.6;
+    color: var(--fg-dim);
+    break-inside: avoid;
+  }
+
+  .print-list li::before {
+    content: "·";
+    position: absolute;
+    left: 2pt;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .print-list b {
+    font-weight: 600;
+    color: #000;
+  }
+
+  .print-project__foot {
+    margin-top: 10pt;
+    padding-top: 6pt;
+    border-top: 1px solid var(--line);
+    break-inside: avoid;
+  }
+
+  .print-keywords-label {
+    margin-right: 6pt;
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--fg-mute);
+  }
+
+  .print-keywords {
+    font-size: 8.5pt;
+    line-height: 1.6;
+    color: var(--fg-dim);
+  }
+
+  .inline-code {
+    border-color: #cfe0d8;
+    background: #eef5f1;
+    color: #0b5c40;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
   }
 }
