@@ -1,0 +1,277 @@
+/* ==========================================================================
+   打印 / 导出 PDF：把暗色主题翻成白底，隐藏所有交互外壳。
+   招聘方常用「打印为 PDF」，因此这里保证内容完整、可读、不被裁切。
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 14mm 14mm 14mm;
+  }
+
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #ffffff;
+    --panel: #ffffff;
+    --panel-2: #ffffff;
+    --line: #d8dde3;
+    --line-strong: #aab3bd;
+    --fg: #101418;
+    --fg-dim: #2b323b;
+    --fg-mute: #58616b;
+    --accent: #0d5c40;
+    --accent-soft: transparent;
+    --accent-line: #a9bdb4;
+    --warm: #6f4400;
+  }
+
+  html {
+    scrollbar-gutter: auto;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: var(--fg-dim);
+    font-size: 10.5pt;
+    line-height: 1.6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 打印不应播放任何入场动画，避免媒体切换时出现半透明中间态 */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  .skip-link,
+  .topbar,
+  .statusbar,
+  .toast,
+  .drawer,
+  .drawer-backdrop,
+  .palette-layer,
+  .hero__actions,
+  .hero__status-sep,
+  .text-link,
+  .project-row__arrow,
+  .footer__meta,
+  .btn {
+    display: none !important;
+  }
+
+  a {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .site {
+    padding-bottom: 0;
+  }
+
+  .container {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .hero {
+    padding-top: 7pt;
+    padding-bottom: 10pt;
+  }
+
+  .hero__grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .hero__prompt {
+    margin-bottom: 8pt;
+    color: var(--fg-mute);
+  }
+
+  .hero__name {
+    padding-top: 2pt;
+    font-size: 34pt;
+    line-height: 1.12;
+    color: #000;
+  }
+
+  .hero__name-cn::after {
+    display: none;
+  }
+
+  .hero__summary {
+    max-width: none;
+    margin-top: 8pt;
+    color: var(--fg-dim);
+  }
+
+  .hero__status {
+    margin-top: 10pt;
+    color: var(--fg-mute);
+  }
+
+  .codecard {
+    display: none;
+  }
+
+  .section {
+    padding-block: 16pt;
+    scroll-margin-top: 0;
+  }
+
+  .sec-head {
+    margin-bottom: 12pt;
+  }
+
+  .sec-kicker::after {
+    background: var(--line);
+  }
+
+  .sec-title {
+    color: #000;
+    font-size: 19pt;
+  }
+
+  .sec-note {
+    color: var(--fg-mute);
+  }
+
+  .adv,
+  .project-row,
+  .contact__panel {
+    background: #fff;
+    border-color: var(--line-strong);
+  }
+
+  .adv {
+    padding: 12pt;
+  }
+
+  .adv::before,
+  .project-row::before {
+    display: none;
+  }
+
+  .adv:hover,
+  .project-row:hover {
+    background: #fff;
+    transform: none;
+  }
+
+  .adv__title,
+  .adv__text,
+  .adv__tags li,
+  .project-row__name,
+  .project-row__tagline,
+  .project-row__period,
+  .project-row__duration,
+  .project-row__index,
+  .project-row__file,
+  .fact-chip,
+  .fact-chip b,
+  .contact__title,
+  .contact__cmd,
+  .contact__desc,
+  .contact__meta,
+  .contact__status,
+  .contact__email,
+  .keyword,
+  .keyword-group__title,
+  .education__label,
+  .education__school,
+  .education__detail,
+  .exp__period,
+  .exp__duration,
+  .exp__role-name,
+  .exp__scope,
+  .exp__company,
+  .exp__stack,
+  .exp-group__period,
+  .exp-group__title {
+    color: var(--fg);
+  }
+
+  .fact-chip b {
+    color: var(--warm);
+  }
+
+  .exp__dot {
+    background: #fff;
+    box-shadow: none;
+    border-color: var(--accent);
+  }
+
+  .exp__body {
+    border-left-color: var(--line);
+  }
+
+  .points li::before,
+  .doc-list li::before {
+    color: var(--accent);
+  }
+
+  .keyword {
+    background: #fff;
+    border-color: var(--line);
+  }
+
+  .contact__panel {
+    background: #fff;
+    padding: 16pt;
+  }
+
+  .project-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10pt 12pt;
+  }
+
+  .project-row__index {
+    position: static;
+    padding-top: 3px;
+  }
+
+  .project-row__headline {
+    padding-right: 0;
+  }
+
+  .project-row__side {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    width: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .footer {
+    margin-top: 8pt;
+    padding-block: 10pt;
+  }
+
+  .footer__inner,
+  .footer__copy {
+    color: var(--fg-mute);
+  }
+
+  .exp,
+  .adv,
+  .project-row,
+  .education,
+  .contact__panel {
+    break-inside: avoid;
+  }
+}
