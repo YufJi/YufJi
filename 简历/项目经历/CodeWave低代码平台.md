@@ -2,7 +2,7 @@
 
 **前端制品与源码的负责人**
 
-CodeWave 是基于 NASL DSL的低代码平台：由可视化 IDE 编排页面、逻辑、数据、流程，经翻译器与生成器产出「制品」与「源码」两种交付形态。我负责制品运行时框架、基础组件库、前端翻译器、源码导出与应用发布等核心链路，主导依赖库治理、基础库重构与源码规范化，并作为源码模块负责人推进Vue3技术栈升级。
+CodeWave 是基于 NASL DSL 的低代码平台：由可视化 IDE 编排页面、逻辑、数据、流程，经翻译器与生成器产出「制品」与「源码」两种交付形态。我负责制品运行时框架、基础组件库、前端翻译器、源码导出与应用发布等核心链路，主导依赖库治理、基础库重构与源码规范化，并作为源码模块负责人推进 Vue3 技术栈升级。服务端侧负责低代码前端 Generator 服务，以及 SDD 规范编排层。
 
 ## 背景与挑战
 
@@ -59,13 +59,83 @@ CodeWave 是基于 NASL DSL的低代码平台：由可视化 IDE 编排页面、
 - 组件配置由 api.yaml 迁移至 api.ts，开发阶段即可获得 TS 类型检查，提升配置编写的准确性与 IDE 提示质量
 - 适配 Language Server：组件属性类型可校验、事件参数可推导，并支持自动补全、查找引用、重命名
 
+### 7. 低代码前端 Generator 服务（服务端）
+
+**服务端项目** ｜ 2023.05 - 至今
+
+以 NASL 为输入、以可交付源码为输出：把编译、模板、插件、依赖安装、lint / format、打包与发布串成一条服务端链路；同一套生成核心既可跑在服务端，也可打成 `nasl-server-sdk` 供 `nasl-cli` 本地调用。
+
+#### 背景与约束
+
+- IDE 版本跨度大（2.11 → 4.5），同一份 NASL 要在不同版本下产出结构正确的 Vue2 / Vue3 源码
+- 生成是 CPU / 内存密集型任务，大应用会长时间占用主线程，拖慢同实例的导出与发布
+- 私有化交付要求依赖完全离线安装，不能依赖公网 npm
+- 平台、CLI 与私有化部署需要共用同一套生成逻辑，避免多套实现漂移
+
+#### 服务设计
+
+- **一条生成流水线**：NASL 编译 → 前端模型 → 代码生成 → 模板处理 → 依赖安装 → lint / format → 打包 / 发布；每一步有明确输入输出，便于替换模板、增加目标框架
+- **版本是一等公民**：`@lcap/nasl-*` 按 minor 版本做别名包，生成器按 IDE 版本选择对应实现；旧版本通过 `prepare/import`、`prepare/export` 与 `upgrade` 升级脚本迁移，避免在主流程里堆 if/else
+- **生成核心只写一份**：服务端、`nasl-server-sdk`、`nasl-cli` 共用同一套编译与生成逻辑；SDK 通过 esbuild 打成单文件，运行时按 `SUPPORTED_NASL_MAJORS` 探测依赖
+- **长任务与主服务分离**：代码生成 / 导出放进 Worker Thread，发布任务进队列；超时、内存监控、heapdump / GC 诊断集中在 admin 模块
+- **离线交付优先**：Dockerfile 分阶段构建，按 Vue3 / React 模板预取 pnpm 依赖并压缩 `node_modules`；私有化环境不依赖外网
+
+#### 技术亮点
+
+- **多版本升级链路**：40+ 版本化依赖 + 升级脚本，把「旧 NASL 结构 → 新 NASL 结构」的迁移从业务代码里抽出来；`getLastNASL` 自动选择最近版本
+- **插件化生成**：Generator Plugin Manager 负责插件注册与 legacy 适配，Vue2 内置插件按需生成 logic / API 等模块；模板处理器、Prettier、Stylelint 收口质量
+- **本地 SDK 模式**：Unix socket daemon + 缓存命中约 0.3s，省掉 `nasl-cli` 与服务端之间的网络往返；IDE ≥ 4.4 时走 bundle 模式
+- **异步导出 / 发布**：`export-code-async` 先回包再处理，`release-with-deployments` 用 Worker + 队列执行；长任务不会阻塞同实例的其他请求
+- **小程序产物**：预览码、线上更新、代码 / 工程导出复用同一套生成与打包能力
+
+#### 服务结果
+
+- 源码导出、发布部署与本地 CLI 共用同一套生成核心，避免多套实现漂移
+- 多版本升级与离线依赖固化后，私有化交付不依赖外网
+- 服务端同时承接平台导出、CLI 本地编译与小程序产物，减少端到端网络与重复实现
+
+### 8. 低代码 SDD 服务（服务端）
+
+**服务端项目** ｜ 2026.02 - 至今
+
+SDD（Spec-Driven Development）把自然语言需求变成可执行、可校验的规范：澄清 → 技术设计 → 任务拆分 → 实现 / 验收。服务端由沙箱运行时与 Speckit 编排层组成：前者提供隔离的文件、命令、端口与 Agent 会话，后者负责阶段、产物与校验。
+
+#### 背景与约束
+
+- 直接让模型写代码，缺少需求、设计与任务约束，结果不可复现，也难以验收
+- 同一应用可能同时有 PC 与 H5 两端，菜单、路由、页面结构必须一致
+- 阶段产物由「平台脚本 + 模型任务」混合产生，需要检查、重试与决策留痕，不能只靠 prompt
+- Agent 的文件、命令、端口操作必须隔离在沙箱内，还要支持多会话与流式输出
+
+#### 服务设计
+
+- **两层结构**：沙箱提供隔离的文件 / 命令 / 端口执行环境；Speckit 编排层负责阶段、模板、脚本与校验，两层职责分离
+- **阶段即配置**：`specify` / `plan` / `tasks` / `implement` 各阶段由模板 + 脚本 + checker 组成；阶段配置分 v7 / v8 / dual，profile 驱动注册与菜单重建
+- **确定的事交给脚本，不确定的事交给模型**：建目录、状态推进、产物复制、字段校验由平台脚本执行；需求理解、方案设计、代码生成才进入模型任务
+- **中间产物即契约**：`frontends.json`、`menus.json`、`routes.json`、`requirements` 等中间文件是阶段间契约，checker 在每步后校验，避免错误向下游传播
+- **多端一致性内建**：PC / H5 的端、一级功能、路由 title / description 在同一套 levels 坐标下建模，existing-app 约束在 specify 阶段注入
+
+#### 技术亮点
+
+- **precheck 澄清循环**：问题清单 → 用户继续 / 终止 → 自动重跑；决策写入 `precheck-user-continue.json`，让澄清可回退、可续跑
+- **profile 驱动阶段注册**：阶段与菜单由 profile 生成，支持 v7 / v8 / dual 多套编排共存，避免为每个版本 fork 一套流程
+- **双端规范对齐**：`frontends.json` / 菜单 levels / 路由 title 统一校验，菜单与路由双向同步，解决 PC/H5 结构漂移
+- **可观察性**：Speckit 调试面板、阶段日志、diff / 原型快照，让失败阶段可定位、可重试
+
+#### 服务结果
+
+- 需求到代码的过程被固化为可复现的阶段与产物，失败可定位、可重试
+- PC / H5 双端的菜单、路由、页面结构在规范阶段对齐，减少生成后的返工
+
 ## 成果与价值
 
 - **稳定性**：依赖库一致性与可用性显著提升，交付链路出错概率下降，下游私有化工单收敛
 - **交付效率**：源码导出支持完全离线安装，交付侧具备自闭环能力，获得下游团队认可
 - **平台适配度**：基础库可低成本接入 React、Vue3 等其他技术栈，源码规范与翻译器插件共同降低定制开发成本
 - **开发者体验**：构建提速，制品与源码行为一致
+- **服务端化**：Generator 以独立服务 + SDK 承载源码导出、发布与本地编译，生成核心只有一份
+- **SDD**：需求澄清到规范 / 任务 / 实现的链路可复现、可校验，PC / H5 双端结构在规范阶段对齐
 
 ## 技术关键词
 
-NASL、TypeScript、Monorepo、pnpm、Rspack、SWC、Vue3、Webpack Runtime、Language Server、ESLint / Stylelint 插件、对象存储、tarball、TreeShaking
+NASL、TypeScript、Monorepo、pnpm、Rspack、SWC、Vue3、Webpack Runtime、Language Server、ESLint / Stylelint 插件、对象存储、tarball、TreeShaking、Node.js、Koa、Worker Threads、esbuild、Docker、Socket.IO、SDD / Speckit、OpenCode
