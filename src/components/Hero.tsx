@@ -63,7 +63,7 @@ export function Hero({ onOpenPalette }: HeroProps) {
 
           <p className="hero__status">
             <span className="status-dot" aria-hidden="true" />
-            在职 · 开放前端（全栈 / 跨端）机会
+            在职 · 开放全栈机会
             <span className="hero__status-sep" aria-hidden="true">
               /
             </span>
@@ -113,15 +113,15 @@ export function Hero({ onOpenPalette }: HeroProps) {
               <span className="tok-punc">: [</span>
             </JsonLine>
             <JsonLine n={7} indent={2}>
-              <span className="tok-str">"小程序引擎"</span>
+              <span className="tok-str">"Agent / SDD"</span>
               <span className="tok-punc">,</span>
             </JsonLine>
             <JsonLine n={8} indent={2}>
-              <span className="tok-str">"低代码平台"</span>
+              <span className="tok-str">"服务端"</span>
               <span className="tok-punc">,</span>
             </JsonLine>
             <JsonLine n={9} indent={2}>
-              <span className="tok-str">"跨端"</span>
+              <span className="tok-str">"Language Server"</span>
             </JsonLine>
             <JsonLine n={10} indent={1}>
               <span className="tok-punc">]</span>

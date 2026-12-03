@@ -9,25 +9,51 @@ export const projects: Project[] = [
     id: 'codewave',
     fileName: 'CodeWave低代码平台.md',
     name: 'CodeWave 研发平台',
-    role: '前端制品与源码负责人',
+    role: '制品与源码负责人',
     start: '2023-02',
     end: null,
-    tagline: '把「制品」与「源码」收敛成一条链路，并延伸出 Generator 与 SDD 两个服务端服务。',
+    tagline: '制品与源码的交付链路，以及其上的 Generator 与 SDD 服务。',
     summary:
-      'CodeWave 是基于 NASL DSL 的低代码平台：由可视化 IDE 编排页面、逻辑、数据、流程，经翻译器与生成器产出「制品」与「源码」两种交付形态。我负责制品运行时框架、基础组件库、前端翻译器、源码导出与应用发布等核心链路，主导依赖库治理、基础库重构与源码规范化，并作为源码模块负责人推进 Vue3 技术栈升级。服务端侧负责低代码前端 Generator 服务，以及 SDD 规范编排层。',
+      'CodeWave 是基于 NASL DSL 的低代码平台：由可视化 IDE 编排页面、逻辑、数据、流程，经翻译器与生成器产出「制品」与「源码」两种交付形态。我负责制品运行时、基础组件库、前端翻译器、源码导出与发布；服务端侧包含 Generator 与 SDD 规范编排服务。',
     stats: [
-      { value: '−70%', label: '基础库产物体积', note: '2.6MB → 881KB' },
+      { value: '2.11 → 4.5', label: 'NASL 版本兼容', note: '版本化依赖 + 升级脚本' },
       { value: '23s → 4s', label: '100 页构建耗时', note: 'Vite → Rspack' },
-      { value: '90%', label: 'Vue2 翻译能力复用', note: '需适配节点 < 10%' },
-      { value: '55%', label: '定制需求由插件覆盖', note: '翻译器插件体系' },
+      { value: '2.6MB → 881KB', label: '基础库产物体积', note: '-70%' },
+      { value: '0.3s', label: '本地 SDK 缓存命中', note: 'Unix socket' },
     ],
     highlights: [
-      '依赖库全链路治理：离线环境 100% 不依赖外部网络，install 秒级完成',
-      '合并 PC / H5 两个基础库为 Monorepo，产物体积 2.6MB → 881KB',
-      'Vue3 源码工程化落地，Rspack 让 100 页构建 23s → 4s',
-      '自研 eslint-plugin-lcap，翻译器插件覆盖约 55% 定制化需求',
+      'Agent / SDD：需求 → 规范 → 任务 → 实现按阶段产出，PC / H5 双端在规范阶段对齐，减少生成后返工',
+      '服务端化：Generator 服务 + SDK 支撑平台导出、CLI 本地编译与小程序产物，一套核心三种形态',
+      'Language Server：组件配置从 YAML 到 TS，属性 / 事件可校验、可补全、可重构',
+      'Rspack 让 100 页构建 23s → 4s；基础库体积 2.6MB → 881KB',
     ],
     sections: [
+      {
+        title: '亮点与成果',
+        blocks: [
+          {
+            type: 'bullets',
+            items: [
+              {
+                label: 'Agent / SDD',
+                text: '需求 → 规范 → 任务 → 实现按阶段产出，PC / H5 双端在规范阶段对齐，减少生成后返工',
+              },
+              {
+                label: '服务端化',
+                text: 'Generator 服务 + SDK 支撑平台导出、CLI 本地编译与小程序产物，一套核心三种形态；私有化交付离线自闭环，获得下游团队认可',
+              },
+              {
+                label: 'Language Server',
+                text: '组件配置从 YAML 到 TS，属性 / 事件可校验、可补全、可重构，降低配置错误',
+              },
+              {
+                label: '性能与体积',
+                text: 'Rspack 让 100 页构建 23s → 4s；基础库体积 2.6MB → 881KB',
+              },
+            ],
+          },
+        ],
+      },
       {
         title: '背景与挑战',
         blocks: [
@@ -38,148 +64,122 @@ export const projects: Project[] = [
           {
             type: 'bullets',
             items: [
+              { label: '一致性', text: '依赖来源不同，运行效果不一致，历史问题不同步' },
+              { label: '可用性', text: '源码依赖缺失，离线安装报错，交付现场难自闭环' },
+              { label: '可维护性', text: '基础库分散、技术栈单一，修复同步不及时' },
+            ],
+          },
+        ],
+      },
+      {
+        title: '低代码 SDD 服务（服务端）',
+        lead:
+          '服务端项目 ｜ 2026.02 – 至今。把自然语言需求变成可执行、可校验的规范：澄清 → 技术设计 → 任务拆分 → 实现 / 验收。服务端由沙箱与 Speckit 编排层组成；价值在于把返工从「生成后」前移到「规范阶段」。',
+        blocks: [
+          { type: 'h', text: '技术亮点' },
+          {
+            type: 'bullets',
+            items: [
               {
-                label: '一致性',
-                text: '制品与源码依赖库来源不同、运行效果不一致，历史版本的问题也未同步修复',
+                label: '双端规范一次对齐',
+                text: 'PC / H5 的端、菜单、路由在规范阶段统一建模，减少多端结构漂移导致的返工',
               },
               {
-                label: '可用性',
-                text: '源码依赖库版本缺失、离线环境安装报错，交付现场难以自闭环',
+                label: '阶段化交付',
+                text: '需求、设计、任务、实现按阶段产出，每阶段有明确产物与校验，结果可复现、可验收',
               },
               {
-                label: '效率',
-                text: '发包流程繁琐易漏发，小问题修复不升版本，依赖库还需额外的平台配置',
+                label: '确定性交给脚本，推理交给模型',
+                text: '建目录、状态推进、字段校验由平台脚本执行，模型只负责需求理解、方案设计与代码生成',
               },
               {
-                label: '可维护性',
-                text: '基础库分散在 PC、H5 两个仓库，修复同步不及时，产物体积大、技术栈适配单一',
+                label: '规范可追溯',
+                text: 'frontends / menus / routes / requirements 作为阶段契约，逐阶段校验，错误不向下游传播',
+              },
+            ],
+          },
+          { type: 'h', text: '业务价值' },
+          {
+            type: 'bullets',
+            items: [
+              { text: '多端交付时，菜单、路由、页面结构在规范阶段对齐，减少生成后的返工与联调' },
+              { text: '需求到代码的过程可复现、可验收，失败可定位、可重试，降低交付不确定性' },
+            ],
+          },
+          { type: 'h', text: '设计取舍' },
+          {
+            type: 'bullets',
+            items: [
+              {
+                label: '两层结构',
+                text: '沙箱提供隔离的文件 / 命令 / 端口执行环境；Speckit 编排层负责阶段、模板、脚本与校验，两层职责分离',
               },
               {
-                label: '规范性',
-                text: '平台缺少默认代码规范，翻译器不执行统一标准，生成代码质量依赖个人',
+                label: '阶段即配置',
+                text: 'specify / plan / tasks / implement 由模板 + 脚本 + 校验组成；阶段配置按版本 / 双端组合复用，避免为每个版本 fork 一套流程',
+              },
+              {
+                label: '多端一致性内建',
+                text: 'PC / H5 的端、一级功能、路由 title 在同一套 levels 坐标下建模，已有应用的菜单与路由约束在需求阶段注入',
               },
             ],
           },
         ],
       },
       {
-        title: '依赖库全链路治理',
-        lead: '用 tarball + 对象存储替代 npm 包管理，让预览发布与导出源码的版本严格一致。',
+        title: '低代码前端 Generator 服务（服务端）',
+        lead:
+          '服务端项目 ｜ 2023.05 – 至今。把 NASL 编译成可交付源码：覆盖多版本、多技术栈，承接平台导出、CLI 本地编译与小程序产物。核心价值是让私有化交付离线自闭环，并让一套生成核心在三种形态复用。',
         blocks: [
+          { type: 'h', text: '技术亮点' },
           {
             type: 'bullets',
             items: [
               {
-                label: '配置',
-                text: '以 tarball + 对象存储替代 npm 包管理，平台统一锁定依赖库版本、移除额外平台配置，预览发布与导出源码全链路版本一致，并支持多测试环境的包管理',
+                label: '一套核心，三种形态',
+                text: '平台导出、CLI 本地编译、小程序产物共用同一套生成与打包逻辑，减少重复实现与漂移',
               },
               {
-                label: '自动化',
-                text: '建设自动化出包流程替代手工发包，规避漏发与版本遗漏，减少频繁发包',
+                label: '私有化离线交付',
+                text: '依赖预取 + tarball 固化，私有化客户现场不依赖外网，install 秒级完成',
               },
               {
-                label: '预缓存',
-                text: '源码项目模板预固化 `package.json` 与 `pnpm-lock.yaml`；构建镜像阶段执行 `pnpm fetch` 预热依赖；导出时通过 `postinstall` 将 tgz 解压至 `node_modules`',
+                label: '多版本兼容',
+                text: '覆盖 2.11 → 4.5，版本化依赖 + 升级脚本，避免在主流程里堆版本分支',
               },
               {
-                label: '效果',
-                text: '离线环境 100% 不依赖外部网络，install 秒级完成；翻译器不再缓存依赖库，改为实时从对象存储拉取，版本规则明确、可覆盖更新',
+                label: '长任务隔离',
+                text: '生成 / 导出放进 Worker，发布任务进队列，长任务不拖垮同实例的其他请求',
+              },
+              {
+                label: '本地 SDK',
+                text: '核心编译逻辑打成 SDK，通过 Unix socket 调用，命中缓存约 0.3s，省掉网络往返',
               },
             ],
           },
-        ],
-      },
-      {
-        title: '基础库重构（Monorepo + 跨技术栈）',
-        blocks: [
+          { type: 'h', text: '业务价值' },
           {
             type: 'bullets',
             items: [
-              {
-                text: '合并 PC、H5 两个基础库仓库为 Monorepo，Framework 层下沉，消除重复代码与修复同步遗漏',
-              },
-              {
-                text: '产物同时输出 UMD / ESM / CJS 三种格式，ESM 为 TreeShaking 提供基础，产物体积与加载性能同步优化',
-              },
-              {
-                text: '产物体积减少 70%（2.6MB → 881KB），提高代码复用率，降低新跨技术栈接入成本',
-              },
+              { text: '源码导出、发布与本地 CLI 共用一套核心，减少多套实现的维护成本' },
+              { text: '私有化客户现场可自闭环，减少依赖缺失导致的交付阻塞与下游工单' },
             ],
           },
-        ],
-      },
-      {
-        title: 'Vue3 技术栈升级（模块负责人）',
-        blocks: [
+          { type: 'h', text: '设计取舍' },
           {
             type: 'bullets',
             items: [
               {
-                text: '完成 Vue3 源码工程化落地：构建工具选型、状态管理、路由、国际化等周边配套，让客户已有的 Vue3 资产可在源码场景复用',
+                label: '一条生成流水线',
+                text: 'NASL 编译 → 前端模型 → 代码生成 → 模板处理 → 依赖安装 → lint / format → 打包 / 发布，每步输入输出明确',
               },
               {
-                text: '复用 Vue2 的 NASL 翻译能力，需兼容适配的节点控制在 10% 以内（复用率 90%）；Vue3 在 setup 作用域内保持与 Vue2 一致的调用方式，最大化复用逻辑翻译',
+                label: '版本是一等公民',
+                text: '按版本做依赖别名，旧版本通过 prepare / upgrade 脚本迁移',
               },
               {
-                text: '构建工具由 Vite 迁移至 Rspack：100 页面场景下构建耗时 23s → 4s（降低约 80%）；页面从 50 增至 100 时，Vite 耗时增加 2s，Rspack 仅增加 0.5s',
-              },
-              {
-                text: '设计单页面快捷发布：Rspack 插件负责增量构建与 chunkMap 管理，SWC 插件改写 AST 实现依赖库按需引入；制品按 chunkMap 增量更新，非目标页 hash 保持不变',
-              },
-              {
-                text: '制品与源码在翻译、运行时上的不一致问题（Vue2）得到解决，两者均支持翻译器插件',
-              },
-              {
-                text: '实验性接入 Rspack 浏览器 SDK，实现了纯浏览器侧的产物构建',
-              },
-            ],
-          },
-        ],
-      },
-      {
-        title: 'Vue2 浏览器侧产物模块化组装',
-        lead: '原方案用 fetch 取回脚本文本再 new Function 执行，不符合正常前端的资源加载方式，同时带来 CORS 受限、CSP 需 unsafe-eval、缓存与增量发布不可控等问题。改造为浏览器侧的模块化组装。',
-        blocks: [
-          {
-            type: 'bullets',
-            items: [
-              {
-                label: '类 Webpack 运行时',
-                text: '实现了一套类 Webpack runtime，替代 `new Function` 执行，统一负责模块注册、缓存与 chunk 按需加载',
-              },
-              {
-                label: '路由级分包',
-                text: '页面按 `chunkId + contentHash` 拆成独立 chunk，由 `LcapChunksMap` 决定文件名；`loadLibs` 先加载页面依赖再取 chunk',
-              },
-              {
-                label: '单页增量发布',
-                text: '复用上次的 `router.js` 合并路由树，通过 `lcap_changed_chunks` 只覆盖变更页的 hash，未变更页缓存不失效',
-              },
-              {
-                label: '收益',
-                text: '产物回到 `<script>` 标准加载（缓存、CDN、跨域、优先级交给浏览器），不再需要 `unsafe-eval`；首屏只加载运行时与入口，chunk 有独立 URL 便于调试，全局变量按应用名隔离以兼容 qiankun',
-              },
-            ],
-          },
-        ],
-      },
-      {
-        title: '源码规范化与翻译器插件体系',
-        blocks: [
-          {
-            type: 'bullets',
-            items: [
-              {
-                text: '内置 ESLint / Stylelint / Prettier 业界规范（eslint-plugin-vue、eslint/recommended、stylelint-config-standard），统一生成代码质量基线',
-              },
-              {
-                text: '自研 `eslint-plugin-lcap`、`stylelint-config-lcap`：覆盖禁止 var、未使用变量、空条件块、多余模板字符串、自定义属性白名单、单位校验等规则，并支持自动修复',
-              },
-              {
-                text: '翻译器新增 postprocess 钩子与插件机制（翻译钩子、文件生成钩子），规则与翻译器解耦、可独立升级，内置渐进式兼容以支持老版本源码',
-              },
-              {
-                text: '客户定制化规范可在平台默认规则上渐进扩展，通过翻译器插件覆盖约 55% 的定制化需求',
+                label: '离线优先',
+                text: 'Docker 分阶段构建、按模板预取 pnpm 依赖，私有化环境不依赖外网',
               },
             ],
           },
@@ -191,213 +191,110 @@ export const projects: Project[] = [
           {
             type: 'bullets',
             items: [
+              { text: '组件配置由 api.yaml 迁移到 api.ts，开发阶段即可获得 TS 类型检查' },
               {
-                text: '组件配置由 api.yaml 迁移至 api.ts，开发阶段即可获得 TS 类型检查，提升配置编写的准确性与 IDE 提示质量',
+                text: '适配 Language Server：属性类型可校验、事件参数可推导，支持自动补全、查找引用、重命名',
+              },
+              { text: '价值：把组件配置错误从运行时前移到编辑期，降低配置与联调成本' },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Vue3 技术栈升级（模块负责人）',
+        blocks: [
+          {
+            type: 'bullets',
+            items: [
+              {
+                text: '完成 Vue3 源码工程化落地：构建、状态管理、路由、国际化等配套，让客户已有的 Vue3 资产可在源码场景复用',
+              },
+              { text: '复用 Vue2 的 NASL 翻译能力，需适配节点控制在 10% 以内（复用率 90%）' },
+              {
+                text: '构建工具由 Vite 迁移至 Rspack：100 页场景 23s → 4s；页面 50 → 100 时 Vite +2s，Rspack +0.5s',
               },
               {
-                text: '适配 Language Server：组件属性类型可校验、事件参数可推导，并支持自动补全、查找引用、重命名',
+                text: '设计单页快捷发布：Rspack 插件增量构建 + SWC 按需引入，未变更页 hash 不变',
+              },
+              { text: '价值：构建等待显著下降，页面规模翻倍时增量仍可控' },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Vue2 浏览器侧产物模块化组装',
+        blocks: [
+          {
+            type: 'bullets',
+            items: [
+              {
+                text: '原方案用 fetch 取回脚本文本再 new Function 执行，受 CORS / CSP 限制，缓存与增量发布不可控',
+              },
+              {
+                text: '改为类 Webpack runtime：模块注册、缓存与 chunk 按需加载；页面按 chunkId + contentHash 拆包',
+              },
+              {
+                text: '单页增量发布：复用 router.js 合并路由树，只覆盖变更页 hash；产物回到 `<script>` 标准加载',
+              },
+              {
+                text: '价值：首屏只加载运行时与入口，缓存 / CDN / 跨域交给浏览器，不再依赖 unsafe-eval',
               },
             ],
           },
         ],
       },
       {
-        title: '低代码前端 Generator 服务（服务端）',
-        lead:
-          '服务端项目 ｜ 2023.05 – 至今。以 NASL 为输入、以可交付源码为输出，把编译、模板、插件、依赖安装、lint / format、打包与发布串成一条服务端链路；同一套生成核心也可打成 `nasl-server-sdk` 供 `nasl-cli` 本地调用。',
+        title: '源码规范化与翻译器插件体系',
         blocks: [
-          { type: 'h', text: '背景与约束' },
           {
             type: 'bullets',
             items: [
-              { text: 'IDE 版本跨度大（2.11 → 4.5），同一份 NASL 要在不同版本下产出结构正确的 Vue2 / Vue3 源码' },
-              { text: '生成是 CPU / 内存密集型任务，大应用会长时间占用主线程，拖慢同实例的导出与发布' },
-              { text: '私有化交付要求依赖完全离线安装，不能依赖公网 npm' },
-              { text: '平台、CLI 与私有化部署需要共用同一套生成逻辑，避免多套实现漂移' },
-            ],
-          },
-          { type: 'h', text: '服务设计' },
-          {
-            type: 'bullets',
-            items: [
+              { text: '内置 ESLint / Stylelint / Prettier 规范，统一生成代码质量基线' },
               {
-                label: '一条生成流水线',
-                text: 'NASL 编译 → 前端模型 → 代码生成 → 模板处理 → 依赖安装 → lint / format → 打包 / 发布；每一步有明确输入输出，便于替换模板、增加目标框架',
+                text: '自研 eslint-plugin-lcap / stylelint-config-lcap，覆盖禁止 var、未使用变量、空条件块等规则，支持自动修复',
               },
               {
-                label: '版本是一等公民',
-                text: '`@lcap/nasl-*` 按 minor 版本做别名包，生成器按 IDE 版本选择对应实现；旧版本通过 `prepare/import`、`prepare/export` 与 `upgrade` 升级脚本迁移，避免在主流程里堆 if/else',
+                text: '翻译器插件机制：翻译钩子 + 文件生成钩子，规则与翻译器解耦；客户定制可通过插件渐进扩展，覆盖约 55% 定制需求',
               },
-              {
-                label: '生成核心只写一份',
-                text: '服务端、`nasl-server-sdk`、`nasl-cli` 共用同一套编译与生成逻辑；SDK 通过 esbuild 打成单文件，运行时按 `SUPPORTED_NASL_MAJORS` 探测依赖',
-              },
-              {
-                label: '长任务与主服务分离',
-                text: '代码生成 / 导出放进 Worker Thread，发布任务进队列；超时、内存监控、heapdump / GC 诊断集中在 admin 模块',
-              },
-              {
-                label: '离线交付优先',
-                text: 'Dockerfile 分阶段构建，按 Vue3 / React 模板预取 pnpm 依赖并压缩 `node_modules`；私有化环境不依赖外网',
-              },
-            ],
-          },
-          { type: 'h', text: '技术亮点' },
-          {
-            type: 'bullets',
-            items: [
-              {
-                label: '多版本升级链路',
-                text: '40+ 版本化依赖 + 升级脚本，把「旧 NASL 结构 → 新 NASL 结构」的迁移从业务代码里抽出来；`getLastNASL` 自动选择最近版本',
-              },
-              {
-                label: '插件化生成',
-                text: 'Generator Plugin Manager 负责插件注册与 legacy 适配，Vue2 内置插件按需生成 logic / API 等模块；模板处理器、Prettier、Stylelint 收口质量',
-              },
-              {
-                label: '本地 SDK 模式',
-                text: 'Unix socket daemon + 缓存命中约 0.3s，省掉 `nasl-cli` 与服务端之间的网络往返；IDE ≥ 4.4 时走 bundle 模式',
-              },
-              {
-                label: '异步导出 / 发布',
-                text: '`export-code-async` 先回包再处理，`release-with-deployments` 用 Worker + 队列执行；长任务不会阻塞同实例的其他请求',
-              },
-              {
-                label: '小程序产物',
-                text: '预览码、线上更新、代码 / 工程导出复用同一套生成与打包能力',
-              },
-            ],
-          },
-          { type: 'h', text: '服务结果' },
-          {
-            type: 'bullets',
-            items: [
-              { text: '源码导出、发布部署与本地 CLI 共用同一套生成核心，避免多套实现漂移' },
-              { text: '多版本升级与离线依赖固化后，私有化交付不依赖外网' },
-              { text: '服务端同时承接平台导出、CLI 本地编译与小程序产物，减少端到端网络与重复实现' },
+              { text: '价值：生成代码质量有统一基线，定制需求不必改翻译器核心' },
             ],
           },
         ],
       },
       {
-        title: '低代码 SDD 服务（服务端）',
-        lead:
-          '服务端项目 ｜ 2026.02 – 至今。SDD（Spec-Driven Development）把自然语言需求变成可执行、可校验的规范；服务端由沙箱运行时与 Speckit 编排层组成。',
+        title: '依赖库全链路治理',
         blocks: [
-          { type: 'h', text: '背景与约束' },
-          {
-            type: 'bullets',
-            items: [
-              { text: '直接让模型写代码，缺少需求、设计与任务约束，结果不可复现，也难以验收' },
-              { text: '同一应用可能同时有 PC 与 H5 两端，菜单、路由、页面结构必须一致' },
-              { text: '阶段产物由「平台脚本 + 模型任务」混合产生，需要检查、重试与决策留痕，不能只靠 prompt' },
-              { text: 'Agent 的文件、命令、端口操作必须隔离在沙箱内，还要支持多会话与流式输出' },
-            ],
-          },
-          { type: 'h', text: '服务设计' },
           {
             type: 'bullets',
             items: [
               {
-                label: '两层结构',
-                text: '沙箱提供隔离的文件 / 命令 / 端口执行环境；Speckit 编排层负责阶段、模板、脚本与校验，两层职责分离',
+                text: '以 tarball + 对象存储替代 npm 包管理，平台统一锁定版本，预览发布与导出源码全链路一致',
               },
               {
-                label: '阶段即配置',
-                text: '`specify` / `plan` / `tasks` / `implement` 各阶段由模板 + 脚本 + checker 组成；阶段配置分 v7 / v8 / dual，profile 驱动注册与菜单重建',
+                text: '自动化出包 + 模板预固化 lockfile + 构建阶段 pnpm fetch + 导出时解压 tgz，离线环境不依赖外网，install 秒级',
               },
-              {
-                label: '确定的事交给脚本，不确定的事交给模型',
-                text: '建目录、状态推进、产物复制、字段校验由平台脚本执行；需求理解、方案设计、代码生成才进入模型任务',
-              },
-              {
-                label: '中间产物即契约',
-                text: '`frontends.json`、`menus.json`、`routes.json`、`requirements` 等中间文件是阶段间契约，checker 在每步后校验，避免错误向下游传播',
-              },
-              {
-                label: '多端一致性内建',
-                text: 'PC / H5 的端、一级功能、路由 title / description 在同一套 levels 坐标下建模，existing-app 约束在 specify 阶段注入',
-              },
-            ],
-          },
-          { type: 'h', text: '技术亮点' },
-          {
-            type: 'bullets',
-            items: [
-              {
-                label: 'precheck 澄清循环',
-                text: '问题清单 → 用户继续 / 终止 → 自动重跑；决策写入 `precheck-user-continue.json`，让澄清可回退、可续跑',
-              },
-              {
-                label: 'profile 驱动阶段注册',
-                text: '阶段与菜单由 profile 生成，支持 v7 / v8 / dual 多套编排共存，避免为每个版本 fork 一套流程',
-              },
-              {
-                label: '双端规范对齐',
-                text: '`frontends.json` / 菜单 levels / 路由 title 统一校验，菜单与路由双向同步，解决 PC/H5 结构漂移',
-              },
-              {
-                label: '可观察性',
-                text: 'Speckit 调试面板、阶段日志、diff / 原型快照，让失败阶段可定位、可重试',
-              },
-            ],
-          },
-          { type: 'h', text: '服务结果' },
-          {
-            type: 'bullets',
-            items: [
-              { text: '需求到代码的过程被固化为可复现的阶段与产物，失败可定位、可重试' },
-              { text: 'PC / H5 双端的菜单、路由、页面结构在规范阶段对齐，减少生成后的返工' },
+              { text: '价值：交付现场可自闭环，下游私有化工单收敛' },
             ],
           },
         ],
       },
       {
-        title: '成果与价值',
+        title: '基础库重构（Monorepo + 跨技术栈）',
         blocks: [
           {
             type: 'bullets',
             items: [
               {
-                label: '稳定性',
-                text: '依赖库一致性与可用性显著提升，交付链路出错概率下降，下游私有化工单收敛',
+                text: '合并 PC / H5 两个基础库为 Monorepo，Framework 层下沉，消除重复代码与修复同步遗漏',
               },
-              {
-                label: '交付效率',
-                text: '源码导出支持完全离线安装，交付侧具备自闭环能力，获得下游团队认可',
-              },
-              {
-                label: '平台适配度',
-                text: '基础库可低成本接入 React、Vue3 等其他技术栈，源码规范与翻译器插件共同降低定制开发成本',
-              },
-              { label: '开发者体验', text: '构建提速，制品与源码行为一致' },
-              {
-                label: '服务端化',
-                text: 'Generator 以独立服务 + SDK 承载源码导出、发布与本地编译，生成核心只有一份',
-              },
-              {
-                label: 'SDD',
-                text: '需求澄清到规范 / 任务 / 实现的链路可复现、可校验，PC / H5 双端结构在规范阶段对齐',
-              },
+              { text: '产物输出 UMD / ESM / CJS，ESM 支持 TreeShaking，体积 2.6MB → 881KB（-70%）' },
+              { text: '价值：加载性能与复用率提升，新跨技术栈接入成本降低' },
             ],
           },
         ],
       },
     ],
     keywords: [
-      'NASL',
-      'TypeScript',
-      'Monorepo',
-      'pnpm',
-      'Rspack',
-      'SWC',
-      'Vue3',
-      'Webpack Runtime',
-      'Language Server',
-      'ESLint / Stylelint 插件',
-      '对象存储',
-      'tarball',
-      'TreeShaking',
       'Node.js',
       'Koa',
       'Worker Threads',
@@ -406,6 +303,20 @@ export const projects: Project[] = [
       'Socket.IO',
       'SDD / Speckit',
       'OpenCode',
+      'Language Server',
+      'TypeScript',
+      'NASL',
+      'Vue3',
+      'Vue2',
+      'Rspack',
+      'SWC',
+      'Webpack Runtime',
+      'Monorepo',
+      'pnpm',
+      'ESLint / Stylelint 插件',
+      '对象存储',
+      'tarball',
+      'TreeShaking',
     ],
   },
   {

@@ -119,7 +119,7 @@ export default function App() {
         <Hero onOpenPalette={() => setPaletteOpen(true)} />
 
         <section className="section container" id="capabilities" aria-labelledby="capabilities-title">
-          <SectionHeading id="capabilities-title" index="01" label="CAPABILITIES" title="个人优势" note="6 项 · 简历原文" />
+          <SectionHeading id="capabilities-title" index="01" label="CAPABILITIES" title="个人优势" note="4 项 · 简历原文" />
           <Advantages />
         </section>
 

@@ -21,9 +21,7 @@ export function Contact() {
         <p className="contact__cmd">
           <span className="prompt-sign">❯</span> mail -s "hi" {profile.email}
         </p>
-        <h3 className="contact__title">
-          有合适的前端<span className="nowrap">（全栈 / 跨端）机会</span>，欢迎找我。
-        </h3>
+        <h3 className="contact__title">有合适的全栈机会，欢迎找我。</h3>
         <p className="contact__desc">
           邮件直达；也可以先看看 GitHub 上的代码与项目。
         </p>
