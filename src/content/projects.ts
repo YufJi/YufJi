@@ -12,9 +12,9 @@ export const projects: Project[] = [
     role: '前端制品与源码负责人',
     start: '2023-02',
     end: null,
-    tagline: '把「制品」与「源码」两条长期割裂的交付链路收敛成一条。',
+    tagline: '把「制品」与「源码」收敛成一条链路，并延伸出 Generator 与 SDD 两个服务端服务。',
     summary:
-      'CodeWave 是基于 NASL DSL 的低代码平台：由可视化 IDE 编排页面、逻辑、数据、流程，经翻译器与生成器产出「制品」与「源码」两种交付形态。我负责制品运行时框架、基础组件库、前端翻译器、源码导出与应用发布等核心链路，主导依赖库治理、基础库重构与源码规范化，并作为源码模块负责人推进 Vue3 技术栈升级。',
+      'CodeWave 是基于 NASL DSL 的低代码平台：由可视化 IDE 编排页面、逻辑、数据、流程，经翻译器与生成器产出「制品」与「源码」两种交付形态。我负责制品运行时框架、基础组件库、前端翻译器、源码导出与应用发布等核心链路，主导依赖库治理、基础库重构与源码规范化，并作为源码模块负责人推进 Vue3 技术栈升级。服务端侧负责低代码前端 Generator 服务，以及 SDD 规范编排层。',
     stats: [
       { value: '−70%', label: '基础库产物体积', note: '2.6MB → 881KB' },
       { value: '23s → 4s', label: '100 页构建耗时', note: 'Vite → Rspack' },
@@ -202,6 +202,157 @@ export const projects: Project[] = [
         ],
       },
       {
+        title: '低代码前端 Generator 服务（服务端）',
+        lead:
+          '服务端项目 ｜ 2023.05 – 至今。以 NASL 为输入、以可交付源码为输出，把编译、模板、插件、依赖安装、lint / format、打包与发布串成一条服务端链路；同一套生成核心也可打成 `nasl-server-sdk` 供 `nasl-cli` 本地调用。',
+        blocks: [
+          { type: 'h', text: '背景与约束' },
+          {
+            type: 'bullets',
+            items: [
+              { text: 'IDE 版本跨度大（2.11 → 4.5），同一份 NASL 要在不同版本下产出结构正确的 Vue2 / Vue3 源码' },
+              { text: '生成是 CPU / 内存密集型任务，大应用会长时间占用主线程，拖慢同实例的导出与发布' },
+              { text: '私有化交付要求依赖完全离线安装，不能依赖公网 npm' },
+              { text: '平台、CLI 与私有化部署需要共用同一套生成逻辑，避免多套实现漂移' },
+            ],
+          },
+          { type: 'h', text: '服务设计' },
+          {
+            type: 'bullets',
+            items: [
+              {
+                label: '一条生成流水线',
+                text: 'NASL 编译 → 前端模型 → 代码生成 → 模板处理 → 依赖安装 → lint / format → 打包 / 发布；每一步有明确输入输出，便于替换模板、增加目标框架',
+              },
+              {
+                label: '版本是一等公民',
+                text: '`@lcap/nasl-*` 按 minor 版本做别名包，生成器按 IDE 版本选择对应实现；旧版本通过 `prepare/import`、`prepare/export` 与 `upgrade` 升级脚本迁移，避免在主流程里堆 if/else',
+              },
+              {
+                label: '生成核心只写一份',
+                text: '服务端、`nasl-server-sdk`、`nasl-cli` 共用同一套编译与生成逻辑；SDK 通过 esbuild 打成单文件，运行时按 `SUPPORTED_NASL_MAJORS` 探测依赖',
+              },
+              {
+                label: '长任务与主服务分离',
+                text: '代码生成 / 导出放进 Worker Thread，发布任务进队列；超时、内存监控、heapdump / GC 诊断集中在 admin 模块',
+              },
+              {
+                label: '离线交付优先',
+                text: 'Dockerfile 分阶段构建，按 Vue3 / React 模板预取 pnpm 依赖并压缩 `node_modules`；私有化环境不依赖外网',
+              },
+            ],
+          },
+          { type: 'h', text: '技术亮点' },
+          {
+            type: 'bullets',
+            items: [
+              {
+                label: '多版本升级链路',
+                text: '40+ 版本化依赖 + 升级脚本，把「旧 NASL 结构 → 新 NASL 结构」的迁移从业务代码里抽出来；`getLastNASL` 自动选择最近版本',
+              },
+              {
+                label: '插件化生成',
+                text: 'Generator Plugin Manager 负责插件注册与 legacy 适配，Vue2 内置插件按需生成 logic / API 等模块；模板处理器、Prettier、Stylelint 收口质量',
+              },
+              {
+                label: '本地 SDK 模式',
+                text: 'Unix socket daemon + 缓存命中约 0.3s，省掉 `nasl-cli` 与服务端之间的网络往返；IDE ≥ 4.4 时走 bundle 模式',
+              },
+              {
+                label: '异步导出 / 发布',
+                text: '`export-code-async` 先回包再处理，`release-with-deployments` 用 Worker + 队列执行；长任务不会阻塞同实例的其他请求',
+              },
+              {
+                label: '小程序产物',
+                text: '预览码、线上更新、代码 / 工程导出复用同一套生成与打包能力',
+              },
+            ],
+          },
+          { type: 'h', text: '服务结果' },
+          {
+            type: 'bullets',
+            items: [
+              { text: '源码导出、发布部署与本地 CLI 共用同一套生成核心，避免多套实现漂移' },
+              { text: '多版本升级与离线依赖固化后，私有化交付不依赖外网' },
+              { text: '服务端同时承接平台导出、CLI 本地编译与小程序产物，减少端到端网络与重复实现' },
+            ],
+          },
+        ],
+      },
+      {
+        title: '低代码 SDD 服务（服务端）',
+        lead:
+          '服务端项目 ｜ 2026.02 – 至今。SDD（Spec-Driven Development）把自然语言需求变成可执行、可校验的规范；服务端由沙箱运行时与 Speckit 编排层组成。',
+        blocks: [
+          { type: 'h', text: '背景与约束' },
+          {
+            type: 'bullets',
+            items: [
+              { text: '直接让模型写代码，缺少需求、设计与任务约束，结果不可复现，也难以验收' },
+              { text: '同一应用可能同时有 PC 与 H5 两端，菜单、路由、页面结构必须一致' },
+              { text: '阶段产物由「平台脚本 + 模型任务」混合产生，需要检查、重试与决策留痕，不能只靠 prompt' },
+              { text: 'Agent 的文件、命令、端口操作必须隔离在沙箱内，还要支持多会话与流式输出' },
+            ],
+          },
+          { type: 'h', text: '服务设计' },
+          {
+            type: 'bullets',
+            items: [
+              {
+                label: '两层结构',
+                text: '沙箱提供隔离的文件 / 命令 / 端口执行环境；Speckit 编排层负责阶段、模板、脚本与校验，两层职责分离',
+              },
+              {
+                label: '阶段即配置',
+                text: '`specify` / `plan` / `tasks` / `implement` 各阶段由模板 + 脚本 + checker 组成；阶段配置分 v7 / v8 / dual，profile 驱动注册与菜单重建',
+              },
+              {
+                label: '确定的事交给脚本，不确定的事交给模型',
+                text: '建目录、状态推进、产物复制、字段校验由平台脚本执行；需求理解、方案设计、代码生成才进入模型任务',
+              },
+              {
+                label: '中间产物即契约',
+                text: '`frontends.json`、`menus.json`、`routes.json`、`requirements` 等中间文件是阶段间契约，checker 在每步后校验，避免错误向下游传播',
+              },
+              {
+                label: '多端一致性内建',
+                text: 'PC / H5 的端、一级功能、路由 title / description 在同一套 levels 坐标下建模，existing-app 约束在 specify 阶段注入',
+              },
+            ],
+          },
+          { type: 'h', text: '技术亮点' },
+          {
+            type: 'bullets',
+            items: [
+              {
+                label: 'precheck 澄清循环',
+                text: '问题清单 → 用户继续 / 终止 → 自动重跑；决策写入 `precheck-user-continue.json`，让澄清可回退、可续跑',
+              },
+              {
+                label: 'profile 驱动阶段注册',
+                text: '阶段与菜单由 profile 生成，支持 v7 / v8 / dual 多套编排共存，避免为每个版本 fork 一套流程',
+              },
+              {
+                label: '双端规范对齐',
+                text: '`frontends.json` / 菜单 levels / 路由 title 统一校验，菜单与路由双向同步，解决 PC/H5 结构漂移',
+              },
+              {
+                label: '可观察性',
+                text: 'Speckit 调试面板、阶段日志、diff / 原型快照，让失败阶段可定位、可重试',
+              },
+            ],
+          },
+          { type: 'h', text: '服务结果' },
+          {
+            type: 'bullets',
+            items: [
+              { text: '需求到代码的过程被固化为可复现的阶段与产物，失败可定位、可重试' },
+              { text: 'PC / H5 双端的菜单、路由、页面结构在规范阶段对齐，减少生成后的返工' },
+            ],
+          },
+        ],
+      },
+      {
         title: '成果与价值',
         blocks: [
           {
@@ -220,6 +371,14 @@ export const projects: Project[] = [
                 text: '基础库可低成本接入 React、Vue3 等其他技术栈，源码规范与翻译器插件共同降低定制开发成本',
               },
               { label: '开发者体验', text: '构建提速，制品与源码行为一致' },
+              {
+                label: '服务端化',
+                text: 'Generator 以独立服务 + SDK 承载源码导出、发布与本地编译，生成核心只有一份',
+              },
+              {
+                label: 'SDD',
+                text: '需求澄清到规范 / 任务 / 实现的链路可复现、可校验，PC / H5 双端结构在规范阶段对齐',
+              },
             ],
           },
         ],
@@ -239,6 +398,14 @@ export const projects: Project[] = [
       '对象存储',
       'tarball',
       'TreeShaking',
+      'Node.js',
+      'Koa',
+      'Worker Threads',
+      'esbuild',
+      'Docker',
+      'Socket.IO',
+      'SDD / Speckit',
+      'OpenCode',
     ],
   },
   {

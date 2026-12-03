@@ -183,15 +183,23 @@ export function ProjectDrawer({ project, onClose, onOpenProject }: ProjectDrawer
                     <RichText text={section.lead} />
                   </p>
                 ) : null}
-                {section.blocks.map((block, blockIndex) =>
-                  block.type === 'p' ? (
-                    <p className="doc-p" key={blockIndex}>
-                      <RichText text={block.text} />
-                    </p>
-                  ) : (
-                    <Bullets key={blockIndex} items={block.items} />
-                  ),
-                )}
+                {section.blocks.map((block, blockIndex) => {
+                  if (block.type === 'h') {
+                    return (
+                      <h4 className="doc-subtitle" key={blockIndex}>
+                        {block.text}
+                      </h4>
+                    )
+                  }
+                  if (block.type === 'p') {
+                    return (
+                      <p className="doc-p" key={blockIndex}>
+                        <RichText text={block.text} />
+                      </p>
+                    )
+                  }
+                  return <Bullets key={blockIndex} items={block.items} />
+                })}
               </section>
             ))}
           </div>

@@ -386,6 +386,16 @@
     break-inside: avoid;
   }
 
+  .print-subtitle {
+    margin-top: 8pt;
+    padding-left: 6pt;
+    border-left: 2px solid var(--accent-line);
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #000;
+    break-after: avoid;
+  }
+
   .print-p {
     margin-top: 4pt;
     font-size: 9.2pt;

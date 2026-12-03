@@ -54,15 +54,23 @@ export function PrintProjects() {
                     <RichText text={section.lead} />
                   </p>
                 ) : null}
-                {section.blocks.map((block, blockIndex) =>
-                  block.type === 'p' ? (
-                    <p className="print-p" key={blockIndex}>
-                      <RichText text={block.text} />
-                    </p>
-                  ) : (
-                    <Bullets key={blockIndex} items={block.items} className="print-list" />
-                  ),
-                )}
+                {section.blocks.map((block, blockIndex) => {
+                  if (block.type === 'h') {
+                    return (
+                      <h5 className="print-subtitle" key={blockIndex}>
+                        {block.text}
+                      </h5>
+                    )
+                  }
+                  if (block.type === 'p') {
+                    return (
+                      <p className="print-p" key={blockIndex}>
+                        <RichText text={block.text} />
+                      </p>
+                    )
+                  }
+                  return <Bullets key={blockIndex} items={block.items} className="print-list" />
+                })}
               </section>
             ))}
           </div>

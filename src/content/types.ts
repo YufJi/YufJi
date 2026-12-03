@@ -11,6 +11,7 @@ export interface Bullet {
 
 export type Block =
   | { type: 'p'; text: string }
+  | { type: 'h'; text: string }
   | { type: 'bullets'; items: Bullet[] }
 
 export interface ProjectSection {
