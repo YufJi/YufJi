@@ -24,13 +24,11 @@ export function Figure({ kind }: { kind: FigureKind }) {
         className="figure-svg__screen"
         src={asset(diagram.screen)}
         alt={`${kind} 架构图`}
-        loading="lazy"
       />
       <img
         className="figure-svg__print"
         src={asset(diagram.print)}
         alt={`${kind} 架构图`}
-        loading="lazy"
       />
     </figure>
   )
