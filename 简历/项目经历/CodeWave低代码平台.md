@@ -4,7 +4,7 @@ order: 1
 name: CodeWave 智能研发平台
 start: 2023-02
 end: null
-tagline: 低码平台的 SDD Agent 编排，与服务端 / 制品体系。
+tagline: CodeWave 平台的 SDD Agent 编排，与服务端 / 制品体系。
 stats:
   - { value: '12 万行', label: SDD 生成代码, note: 72 个 Spec · 零人工 }
   - { value: '10s → 4.7s', label: IDE 初始化 LCP p75, note: 内存异常 -50%+ }

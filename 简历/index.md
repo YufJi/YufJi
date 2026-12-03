@@ -5,7 +5,7 @@ headline: 全栈开发工程师
 github: https://github.com/YufJi
 openTo: 全栈开发工程师
 since: 2016
-summary: CodeWave 低码平台的 SDD Agent 编排；自研 Tiny 小程序引擎；跨端经验覆盖 H5 / Hybrid / 小程序 / RN / 快应用 / 鸿蒙。
+summary: CodeWave 平台的 SDD Agent 编排；自研 Tiny 小程序引擎；跨端经验覆盖 H5 / Hybrid / 小程序 / RN / 快应用 / 鸿蒙。
 focus: [Agent, 跨端, 小程序, 前端架构]
 advantageTags:
   Agent/SDD: [SDD, Agent 编排]
