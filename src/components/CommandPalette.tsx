@@ -22,8 +22,6 @@ interface CommandItem {
   run: () => void
 }
 
-const RESUME_SOURCE = `https://github.com/YufJi/YufJi/tree/main/${encodeURIComponent('简历')}`
-
 export function CommandPalette({
   onClose,
   onOpenProject,
@@ -109,7 +107,7 @@ export function CommandPalette({
         keywords: '简历 文档 md source',
         run: () => {
           onClose()
-          window.open(RESUME_SOURCE, '_blank', 'noopener,noreferrer')
+          window.open(profile.resumeSource, '_blank', 'noopener,noreferrer')
         },
       },
     ]

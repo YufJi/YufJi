@@ -14,11 +14,15 @@ import { TopBar } from './components/TopBar'
 import { SECTION_IDS, sectionLabel } from './content/nav'
 import { profile } from './content/profile'
 import { projectById, projects } from './content/projects'
+import { periodLabel } from './lib/dates'
 import { useActiveSection } from './hooks/useActiveSection'
 import { useProjectRoute } from './hooks/useProjectRoute'
 import { useReveal } from './hooks/useReveal'
 
 const YEAR = new Date().getFullYear()
+
+/** 工作经历的首段起始时间由 profile.experience 推导，避免标题里的年份写死后过期 */
+const FIRST_JOB_START = [...profile.experience].map((item) => item.start).sort()[0]
 
 export default function App() {
   const { activeId, openProject, closeProject } = useProjectRoute()
@@ -119,12 +123,12 @@ export default function App() {
         <Hero onOpenPalette={() => setPaletteOpen(true)} />
 
         <section className="section container" id="capabilities" aria-labelledby="capabilities-title">
-          <SectionHeading id="capabilities-title" index="01" label="CAPABILITIES" title="个人优势" note="4 项 · 简历原文" />
+          <SectionHeading id="capabilities-title" index="01" label="CAPABILITIES" title="个人优势" note={`${profile.advantages.length} 项 · 简历原文`} />
           <Advantages />
         </section>
 
         <section className="section container" id="experience" aria-labelledby="experience-title">
-          <SectionHeading id="experience-title" index="02" label="EXPERIENCE" title="工作经历" note="2016.06 – 至今 · 4 段" />
+          <SectionHeading id="experience-title" index="02" label="EXPERIENCE" title="工作经历" note={`${periodLabel(FIRST_JOB_START, null)} · ${profile.experience.length} 段`} />
           <Experience onOpenProject={openProject} />
         </section>
 
@@ -134,7 +138,7 @@ export default function App() {
             index="03"
             label="PROJECTS"
             title="项目经历"
-            note="4 个深度案例 · 点击查看全文"
+            note={`${projects.length} 个深度案例 · 点击查看全文`}
           />
           <Projects onOpen={openProject} />
           <PrintProjects />

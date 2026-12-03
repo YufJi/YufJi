@@ -9,10 +9,14 @@ export interface Bullet {
   text: string
 }
 
+/** 图表 kind：由 Markdown 里的 `<!-- site:figure kind -->` 定义，构建期渲染成 SVG */
+export type FigureKind = string
+
 export type Block =
   | { type: 'p'; text: string }
   | { type: 'h'; text: string }
   | { type: 'bullets'; items: Bullet[] }
+  | { type: 'figure'; kind: FigureKind }
 
 export interface ProjectSection {
   title: string
@@ -50,12 +54,50 @@ export interface Experience {
   projectId?: string
 }
 
+export interface Advantage {
+  id: string
+  title: string
+  text: string
+  tags: string[]
+}
+
+export interface KeywordGroup {
+  title: string
+  items: string[]
+}
+
+export interface Education {
+  school: string
+  degree: string
+  major: string
+  period: string
+}
+
+/** 首页与经历区使用的内容模型，全部由 简历/index.md 解析而来 */
+export interface Profile {
+  name: string
+  alias: string
+  role: string
+  headline: string
+  email: string
+  wechat?: string
+  github: string
+  openTo: string
+  summary: string
+  since: number
+  focus: string[]
+  advantages: Advantage[]
+  experience: Experience[]
+  education: Education
+  keywordGroups: KeywordGroup[]
+}
+
 export interface Project {
   id: string
   /** 卡片上展示的「文件名」，呼应 Markdown 源文档 */
   fileName: string
   name: string
-  role: string
+  role?: string
   start: string
   end: string | null
   tagline: string

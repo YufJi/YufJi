@@ -1,14 +1,76 @@
-# Tiny 小程序引擎
+---
+id: tiny
+name: Tiny 小程序引擎
+start: 2020-08
+end: null
+tagline: 对标微信小程序的自研引擎：内核只定义语义，胶水层只做协议，宿主层只负责环境。
+stats:
+  - { value: '121 / 125', label: 微信官方 demo 可启动, note: 96.8% }
+  - { value: '39', label: 内置组件标签, note: 全部落地 }
+  - { value: '147', label: 测试文件, note: 另有 Playwright 五段并行验收 }
+  - { value: '0.02%', label: 单行更新 payload, note: 相对首屏 }
+highlights:
+  - 内核 / 胶水 / 宿主三层收敛，换宿主只需实现五个注入端口，内核零改动
+  - 微信官方 demo 121 / 125 页可启动，Taro 3、Vant Weapp、WeUI 示例可直接运行
+  - Rust HostCore 一套语义同时被 iOS（FFI）与 Web 调试器（wasm）复用
+links:
+  - { label: GitHub · YufJi/tiny, href: 'https://github.com/YufJi/tiny' }
+  - { label: 在线调试器, href: 'https://yufji.github.io/tiny/devtool/index.html' }
+---
 
-**独立开发 · 开源项目** ｜ 2020.08 - 至今
+# Tiny 小程序引擎
 
 对标微信小程序（WebView + glass-easel）的自研引擎，从编译器、运行时、Bridge 到浏览器调试器与 iOS 宿主全部实现。核心不是「把 WXML 渲染出来」，而是把运行时的边界划清：内核层只定义语义，胶水层只做协议与注入，宿主层只负责环境与状态。
 
-仓库：<https://github.com/YufJi/tiny> ｜ 在线调试器：<https://yufji.github.io/tiny/devtool/index.html>
+## 项目架构
+
+<!-- site:figure tiny-arch -->
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 400}}}%%
+flowchart TB
+  subgraph Compile["编译期 · tools/cli"]
+    B["源码<br/>WXML / WXSS / WXS / JS<br/>↓<br/>编译器<br/>→ manifest · service.js<br/>→ templates.js · styles"]
+  end
+
+  subgraph Runtime["运行时 · 双线程 + 三层收敛"]
+    subgraph Kernel["内核层 · packages/runtime<br/>逻辑线程 · 只定义语义"]
+      K1["App / Page / Component<br/>生命周期 · 页面栈"]
+      K2["glass-easel 逻辑树<br/>data · setData · observer"]
+      K3["tree 协议<br/>flow · patch · event"]
+    end
+
+    subgraph Glue["胶水层 · bridge + api + 端口<br/>只做协议与注入"]
+      G1["@tiny/bridge<br/>版本化信封 · transport<br/>超时 · 校验 · 批处理"]
+      G2["@tiny/api<br/>wx.* 表"]
+      G3["注入端口 ×5<br/>connection · manifest<br/>TreeRenderer · apiHost<br/>onPageRelease"]
+    end
+
+    subgraph Host["宿主层 · host-core + hosts<br/>只负责环境与状态"]
+      H1["Rust HostCore<br/>page stack · 路由 · 队列<br/>Host API 派发 · UIState"]
+      H2["pageframe（每页一个）<br/>模板求值 · 本地 diff<br/>渲染树 · 元素 id 本地分配<br/>39 个内置组件 · canvas"]
+      H3["平台能力<br/>系统信息 · 存储 · 网络"]
+      I1["hosts/web<br/>service iframe<br/>+ 每页 render iframe<br/>MessageChannel"]
+      I2["hosts/ios<br/>JSCore 逻辑线程<br/>+ 每页 WKWebView<br/>UniFFI"]
+      I3["apps/devtool<br/>wasm · 3 会话 LRU<br/>面板 · 元素树 · e2e"]
+      H1 --> H2
+      H1 -.->|PlatformCall| H3
+      H2 --> I1
+      H2 --> I2
+      H2 --> I3
+    end
+  end
+
+  B --> K1
+  K3 -->|"tree.flow / tree.patch"| G1
+  G1 --> H1
+```
+
+编译期只负责把源码折成产物；运行时内部再分三层：内核层（逻辑线程）只产出 `tree.flow` / `tree.patch`，胶水层把协议送过线程边界，宿主层由 HostCore 收口页面帧、路由与宿主 API，pageframe 用本地模板求值做 diff，再落到 hosts/web、hosts/ios 与调试器上。换宿主只替换平台 adapter 与五个注入端口。
 
 ## 设计判断
 
-拆完微信运行时后，我认为真正的难点是三个边界问题，它们决定了后面所有取舍：
+> 拆完微信运行时后，我认为真正的难点是三个边界问题，它们决定了后面所有取舍：
 
 - **双线程的收益是隔离，成本是通信**：逻辑树与渲染树分离后，跨线程只该传「变化」，传整棵树就输了
 - **状态必须有唯一 owner**：页面 data、组件实例、observer、relations 只在 service；系统信息、存储、渲染树只在宿主，两边不复制
@@ -16,9 +78,9 @@
 
 ## 三层收敛与约束
 
-- **内核层** `packages/runtime`：App / Page / Component 语义、逻辑树、setData、observer、relations、页面栈、virtual node diff、tree 协议；不碰 DOM，不碰宿主 API
-- **胶水层** `@tiny/bridge` + `@tiny/api` + 注入端口：版本化信封、传输、批处理、超时、序列化校验，以及 `wx.*` 表；只管「怎么传」，不管「传什么语义」
-- **宿主层** `hosts/web` / `hosts/ios` / `native/host-core`：线程与 transport、真实渲染树、内置组件、canvas、资源与系统 API；页面帧、路由命令、渲染消息队列、宿主 API 派发、UI 状态投影统一收敛到 Rust HostCore
+- **内核层 packages/runtime**：App / Page / Component 语义、逻辑树、setData、observer、relations、页面栈、virtual node diff、tree 协议；不碰 DOM，不碰宿主 API
+- **胶水层 @tiny/bridge + @tiny/api + 注入端口**：版本化信封、传输、批处理、超时、序列化校验，以及 `wx.*` 表；只管「怎么传」，不管「传什么语义」
+- **宿主层 hosts/web / hosts/ios / native/host-core**：线程与 transport、真实渲染树、内置组件、canvas、资源与系统 API；页面帧、路由命令、渲染消息队列、宿主 API 派发、UI 状态投影统一收敛到 Rust HostCore
 
 ## 运行时：双线程语义怎么落地
 
@@ -55,5 +117,5 @@
 - **架构可延展**：新增宿主（如 Android）或接入新的 Agent 流程，只需补注入端口与验收脚本，内核不动
 
 ## 技术关键词
- 
+
 跨端、小程序双线程、glass-easel、JSBridge 协议、WXML / WXSS / WXS、Bridge、WKWebView / JSCore、Rust / wasm、UniFFI、iframe / MessageChannel、Vitest / Playwright

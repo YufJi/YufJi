@@ -1,6 +1,7 @@
 import { projects } from '../content/projects'
 import { durationLabel, periodLabel } from '../lib/dates'
 import { Bullets } from './Bullets'
+import { Figure } from './Figure'
 import { RichText } from './RichText'
 
 /**
@@ -11,7 +12,7 @@ import { RichText } from './RichText'
 export function PrintProjects() {
   return (
     <div className="print-only print-projects" aria-hidden="true">
-      <p className="print-projects__note">4 个项目 · 完整详情</p>
+      <p className="print-projects__note">{projects.length} 个项目 · 完整详情</p>
 
       {projects.map((project, index) => (
         <article className="print-project" key={project.id}>
@@ -68,6 +69,9 @@ export function PrintProjects() {
                         <RichText text={block.text} />
                       </p>
                     )
+                  }
+                  if (block.type === 'figure') {
+                    return <Figure key={blockIndex} kind={block.kind} />
                   }
                   return <Bullets key={blockIndex} items={block.items} className="print-list" />
                 })}

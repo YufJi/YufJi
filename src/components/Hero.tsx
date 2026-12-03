@@ -105,28 +105,23 @@ export function Hero({ onOpenPalette }: HeroProps) {
             <JsonLine n={5} indent={1}>
               <span className="tok-key">"since"</span>
               <span className="tok-punc">: </span>
-              <span className="tok-num">2016</span>
+              <span className="tok-num">{profile.since}</span>
               <span className="tok-punc">,</span>
             </JsonLine>
             <JsonLine n={6} indent={1}>
               <span className="tok-key">"focus"</span>
               <span className="tok-punc">: [</span>
             </JsonLine>
-            <JsonLine n={7} indent={2}>
-              <span className="tok-str">"Agent / SDD"</span>
-              <span className="tok-punc">,</span>
-            </JsonLine>
-            <JsonLine n={8} indent={2}>
-              <span className="tok-str">"服务端"</span>
-              <span className="tok-punc">,</span>
-            </JsonLine>
-            <JsonLine n={9} indent={2}>
-              <span className="tok-str">"Language Server"</span>
-            </JsonLine>
-            <JsonLine n={10} indent={1}>
+            {profile.focus.map((focus, index) => (
+              <JsonLine key={focus} n={7 + index} indent={2}>
+                <span className="tok-str">"{focus}"</span>
+                {index < profile.focus.length - 1 ? <span className="tok-punc">,</span> : null}
+              </JsonLine>
+            ))}
+            <JsonLine n={7 + profile.focus.length} indent={1}>
               <span className="tok-punc">]</span>
             </JsonLine>
-            <JsonLine n={11}>
+            <JsonLine n={8 + profile.focus.length}>
               <span className="tok-punc">{'}'}</span>
               <span className="code-caret" aria-hidden="true" />
             </JsonLine>
