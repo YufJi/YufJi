@@ -279,6 +279,33 @@
   color: var(--fg-dim);
 }
 
+/* ==========================================================================
+   Markdown 架构图：构建期 mermaid → SVG，screen / print 两套主题
+   ========================================================================== */
+.figure-svg {
+  margin: 16px 0 0;
+}
+
+.figure-svg img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.figure-svg img.figure-svg__print {
+  display: none;
+}
+
+.figure-svg--missing {
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--fg-mute);
+}
+
 .drawer__foot {
   margin-top: 36px;
   padding-top: 24px;

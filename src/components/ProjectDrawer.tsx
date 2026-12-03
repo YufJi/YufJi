@@ -5,6 +5,7 @@ import type { Project } from '../content/types'
 import { durationLabel, periodLabel } from '../lib/dates'
 import { useScrollLock } from '../hooks/useScrollLock'
 import { Bullets } from './Bullets'
+import { Figure } from './Figure'
 import { RichText } from './RichText'
 
 interface ProjectDrawerProps {
@@ -197,6 +198,9 @@ export function ProjectDrawer({ project, onClose, onOpenProject }: ProjectDrawer
                         <RichText text={block.text} />
                       </p>
                     )
+                  }
+                  if (block.type === 'figure') {
+                    return <Figure key={blockIndex} kind={block.kind} />
                   }
                   return <Bullets key={blockIndex} items={block.items} />
                 })}

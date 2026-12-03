@@ -433,6 +433,30 @@
     color: #000;
   }
 
+  /* Markdown 架构图：构建期 mermaid → SVG，打印用白底主题 */
+  .figure-svg {
+    margin-top: 5pt;
+    break-inside: avoid;
+  }
+
+  .figure-svg img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .figure-svg img.figure-svg__screen {
+    display: none;
+  }
+
+  .figure-svg img.figure-svg__print {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 218mm;
+    margin: 0 auto;
+  }
+
   .print-project__foot {
     margin-top: 10pt;
     padding-top: 6pt;
