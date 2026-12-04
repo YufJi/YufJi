@@ -156,7 +156,7 @@ flowchart TB
 | 生成器 | NASL → 前端工程 | `nasl-generator`（IR + 插件 + 模板） | 多框架、多端、定制 |
 | 生成服务 | 平台化生成/导出/发布 | `nasl-generator-fe`（Koa + Worker + SDK） | 多版本、离线、内存 |
 | 运行时/制品 | 应用执行、组件库、构建 | Vue2 runtime、Vue3/React 模板 | 增量发布、产物体积 |
-| 存储/协同 | 文档存储、分支、快照、冲突 | NASL Storage（`/storage/*`、`/branch/*`） | 多 Tab、合并、一致性 |
+| 存储/协同 | 文档存储、分支、快照、冲突 | NASL Storage（存储/分支接口） | 多 Tab、合并、一致性 |
 
 ### 2.3 版本与制品
 
@@ -225,7 +225,7 @@ sequenceDiagram
   IDE->>H: prepareContext → deployments
   H->>D: CI/CD → 制品 + 静态资源
   U->>IDE: 导出源码
-  IDE->>G: appExport/exportCode
+  IDE->>G: 源码导出 / 代码生成
   G-->>U: 源码 zip / 对象存储 URL
 ```
 
@@ -289,7 +289,7 @@ flowchart LR
 
 预览不是浏览器里跑一遍翻译器，而是把 NASL + 配置发到生成服务：
 
-- IDE 调 `compileNaslToDist`（`/api/v1/app/compileNaslToDist`）。
+- IDE 调 `compileNaslToDist`（生成服务的预览编译接口）。
 - 生成服务：反序列化 App（保留类型标注）→ 设 `curDeployEnv` → 取组件声明 → `genMetaData` → 临时注入 `allNodesAPI` → `compileAsProject` → 写盘 → **`pnpm install` → `pnpm run build`** → 读 `dist` → 返回文件字典。
 - IDE 用文件字典做「快捷预览」：按页拆包，只改样式时可做到秒级刷新。
 
@@ -300,10 +300,10 @@ flowchart LR
 **形态 A：制品发布（平台托管）**
 
 1. IDE 组装发布上下文（`prepareContext`）：应用信息、环境、依赖、组件声明、页面配置。
-2. 调 `/api/v1/app/deployments` 创建部署任务。
+2. 调平台的部署创建接口创建部署任务。
 3. 平台 CI/CD：拉 NASL → 后端生成（Java/数据库）→ 前端生成（NASL → 前端工程）→ 构建镜像/静态资源 → 部署到 K8s。
-4. 前端资源可由生成服务的 `completeFrontendDeploy` 直接编译并推送 `deployments/page/config`，或由平台 `appExport` 统一编排。
-5. 部署状态通过 `/deployments/status`、`/deployments/event`、`/deployments/log` 回传，IDE 轮询展示。
+4. 前端资源可由生成服务的前端发布能力直接编译并推送页面配置，或由平台源码导出统一编排。
+5. 部署状态通过部署状态/事件/日志接口回传，IDE 轮询展示。
 
 **形态 B：源码导出（客户接管）**
 
@@ -311,7 +311,7 @@ flowchart LR
   - `method`：1 源码 / 2 Docker 镜像 / 4 编译后源码；
   - `exportKindSrc`：仅前端 / 仅后端 / 前后端制品 / 前后端源码 / 源码进 GitLab。
 - 生成服务负责前端部分（翻译 + 打包 + 组装表单），后端部分由平台 Java 生成链路补齐；最终上传对象存储返回下载 URL，或直接推 GitLab。
-- 「极速导出」用 `jobId` 异步任务 + 进度上报（`/api/v1/job/*`），避免长请求超时。
+- 「极速导出」用 `jobId` 异步任务 + 进度上报（异步任务接口），避免长请求超时。
 
 ### 3.6 数据在链路中的四次形态变化
 
@@ -461,7 +461,7 @@ IDE 不是独立站点，而是**宿主（应用中心）按需加载的子应�
 
 - 构建期产出 `mdd-ide.entry.js`，内容只有 `window.loadIdeEntry({ js, css })`，由宿主决定注入时机与顺序；
 - 前端只有一个真正的页面容器：`createWebHistory('/designer')`，`/` → `/app`、`/uidev`；所谓「designer / view / logic / data / process / theme / deploy」都不是路由，而是 `App.vue` 内部的设计器 Tab 与侧边栏状态；
-- 与运行时同源但**跨 iframe/沙箱边界**：老画布用 `<iframe src="/kaiwu2?mode=designer">` 承载真实渲染，父窗口直接读写 DOM、下发命令、换算坐标；新画布用 sandbox + 浏览器端打包（rspack-wasm）。
+- 与运行时同源但**跨 iframe/沙箱边界**：老画布用 `<iframe>` 指向同源 runtime（designer 模式）承载真实渲染，父窗口直接读写 DOM、下发命令、换算坐标；新画布用 sandbox + 浏览器端打包（rspack-wasm）。
 
 这个形态带来两个直接后果：
 
@@ -527,7 +527,7 @@ Monorepo 包边界（与平台链路直接相关）：
 
 **老画布（Vue2/Vue3 的一部分端）**
 
-- `<iframe src="/kaiwu2?mode=designer">` 直接跑生产 runtime，保证所见即所得；
+- `<iframe>` 指向同源 runtime（designer 模式），直接跑生产 runtime，保证所见即所得；
 - 父窗口通过 `iframe.contentWindow` 读写 DOM、下发命令；
 - 高亮框/参考线画在父文档，按 `scale` 反向缩放；iframe 内鼠标事件用 `clientX * scale + rect.left` 换算后冒泡到父窗口；
 - 依赖同源，跨域就退化为 postMessage。
@@ -784,22 +784,24 @@ HTTP → cors → tryCatch（统一错误）→ requestId(uuid) → koaLogger
 
 - **无全局鉴权**：靠透传 `appId` / `cookie` / `x-authUser`，由下游平台校验；个别内部接口用 HMAC。
 - **响应统一包装**：`{ code, msg, result, success }`；注意 `ctx.error` 不改 HTTP status，统一 200 + body.code，这是历史约定，排障时要看 body。
-- **路由规模**：约 103 条注册；其中 38 条 NASL 能力路由同时挂 `/api/v1` 与 `/openapi/v3`；`context/queue/worker` 不是 controller，是内部机制。
+- **路由规模**：约 103 条注册；其中 38 条 NASL 能力路由同时挂「平台」与「OpenAPI」两套入口；`context/queue/worker` 不是 controller，是内部机制。
 - **超时**：HTTP server 1 小时；发布/导出是长任务，靠 Worker + 队列 + jobId 进度上报。
 
 ### 8.3 接口族（按职责记，不要背全量）
 
-| 族 | 代表接口 | 作用 |
+> 出于安全，本文不列具体 HTTP 路径；面试时用「接口族 + 作用」表述即可。
+
+| 族 | 代表接口（概念） | 作用 |
 | --- | --- | --- |
-| 生成 | `POST /api/v1/app/exportCode` | NASL → 前端源码 zip（流式返回） |
-| 预览编译 | `POST /api/v1/app/compileNaslToDist` | 编译 + 安装 + 构建 → dist 文件字典 |
-| 服务端发布 | `POST /api/v1/app/completeFrontendDeploy` | 编译前端资源并推 `deployments/page/config` |
-| 发布 | `POST /api/v1/app/deployments`、`/release*` | 合并发布数据 → 创建部署 |
-| 源码导出 | `POST /api/v1/appExport/export` | 4 种方式 / 5 种类型 / jobId 极速导出 |
-| NASL 能力 | `/api/v1/nasl/*`、`/openapi/v3/nasl/*` | 解析、校验、升级、diff、模板 |
-| 小程序 | `/api/v1/mini/*` | 小程序构建/上传 |
-| 运营 | `/api/v1/analyze/*` | 内部统计分析（HMAC） |
-| 诊断 | `/api/v1/admin/diagnostics/*` | 条件注册，排障用 |
+| 生成 | 生成服务的导出源码接口 | NASL → 前端源码 zip（流式返回） |
+| 预览编译 | 生成服务的预览编译接口 | 编译 + 安装 + 构建 → dist 文件字典 |
+| 服务端发布 | 生成服务的前端发布接口 | 编译前端资源并推送页面配置 |
+| 发布 | 平台的部署创建/发布接口 | 合并发布数据 → 创建部署 |
+| 源码导出 | 平台的源码导出接口 | 4 种方式 / 5 种类型 / jobId 极速导出 |
+| NASL 能力 | NASL 能力接口（平台/OpenAPI 双入口） | 解析、校验、升级、diff、模板 |
+| 小程序 | 小程序构建/上传接口 | 小程序构建/上传 |
+| 运营 | 运营分析接口（HMAC） | 内部统计分析 |
+| 诊断 | 诊断接口（条件注册） | 排障用 |
 
 ### 8.4 生成主链路（exportCode）
 
@@ -849,17 +851,17 @@ flowchart LR
 **发布（release-with-deployments）**
 
 - `prepareContext` 校验 appId → 解析 config → 建 axios/logger；
-- `getDevConfig`：dev 只发布部分端时，从 `deployments/page/config` 取已下发路由，与本次路由合并，避免覆盖其它端；
-- `releaseWithDeployments`：`mergeReleaseData` → `getReleaseFormData` → append `deploymentId/changeDate` → POST `/api/v1/app/deployments`；
+- `getDevConfig`：dev 只发布部分端时，从页面配置接口取已下发路由，与本次路由合并，避免覆盖其它端；
+- `releaseWithDeployments`：`mergeReleaseData` → `getReleaseFormData` → append `deploymentId/changeDate` → 调用部署创建接口；
 - 外层 Worker + 进程内串行队列；排队时每 20s 上报「还有 N 个发布任务」。
 
 **源码导出（export-code）**
 
 - `method`：1 源码 / 2 Docker 镜像 / 4 编译后源码；
 - `exportKindSrc`：1 仅前端 / 2 仅后端 / 3 前后端制品 / 4 前后端源码 / 5 源码进 GitLab；
-- `jobId` 存在时走极速导出：进度 PUT `/api/v1/job/<jobId>`，失败写 `FAILED`；
+- `jobId` 存在时走极速导出：通过异步任务进度接口上报，失败写 `FAILED`；
 - 组装参数：`type/subType/includeJar/backupSwitch/frontendResource/frontCodeExtraConfig/appBuildTool`（≥3.8 才加）；
-- 最终 POST `/api/v1/appExport/export`（multipart），失败统一 `code=400000`。
+- 最终调用源码导出接口（multipart），失败统一 `code=400000`。
 
 ### 8.6 本地 SDK / CLI
 
@@ -949,10 +951,10 @@ NASL 不是文件，而是一棵**按 nodePath 寻址的树**。用 Git/对象�
 | 概念 | 含义 | 典型接口 |
 | --- | --- | --- |
 | app | 应用根 | `batchQuery` / `incrQuery` / `batchAction` |
-| branch | 分支 | `/branch/add`、`/branch/get`、`push`、`align/pull` |
-| working copy | 工作副本（当前编辑态） | `/workingcopy/status`、`/incr-push`、`/preCheckout` |
-| snapshot | 快照 | `/snapshot/{id}`、`/snapshot/diff`、`/snapshot/rollback` |
-| spec-driven file | SDD 的规范文件 | `/spec-driven/file/query`、`/write`、`/file_hashes` |
+| branch | 分支 | 分支增删改查、推送、对齐拉取 |
+| working copy | 工作副本（当前编辑态） | 状态查询、增量推送、切换前检查 |
+| snapshot | 快照 | 快照读取、diff、回滚 |
+| spec-driven file | SDD 的规范文件 | 读文件、写文件、文件哈希 |
 
 关键机制：
 
@@ -975,9 +977,11 @@ NASL 不是文件，而是一棵**按 nodePath 寻址的树**。用 Git/对象�
 
 SDD 的规范文件也走 NASL Storage 的 `spec-driven` 接口：
 
-- `GET /api/v1/spec-driven/file/query?path=` 读文件；
-- `POST /api/v1/spec-driven/file/write` 写文件（`uuid` 幂等、`force` 强制、`actions` 增删改）；
+- 通过规范文件读接口读文件；
+- 通过规范文件写接口写文件（`uuid` 幂等、`force` 强制、`actions` 增删改）；
 - 因此「Spec 文件」和「NASL 文档」在同一套存储/权限/版本体系里，设计器可以同时展示两者。
+
+> 出于安全，本文不列具体 HTTP 路径、方法或参数。
 
 ---
 
@@ -995,7 +999,7 @@ sequenceDiagram
 
   IDE->>Plat: prepareContext（应用/环境/依赖/页面配置）
   Plat-->>IDE: context
-  IDE->>Plat: POST /deployments
+  IDE->>Plat: 创建部署
   Plat->>Gen: 前端生成/编译（可并行）
   Plat->>CI: 后端生成 + 构建镜像
   CI->>K8s: 部署
@@ -1202,22 +1206,24 @@ sequenceDiagram
 | 极速开发模式 | 按需把页面纳入语言服务，减少首屏检查范围 |
 | 快捷预览 | 按页拆包，只重新生成变更页 |
 
-### 16.2 关键接口速查
+### 16.2 关键接口速查（概念）
 
-| 场景 | 接口 |
+> 出于安全，本文不列具体 HTTP 路径、方法或参数；面试时用「接口族 + 作用」表述即可。
+
+| 场景 | 接口族（概念） |
 | --- | --- |
-| 读应用元信息 | `POST /proxy/nasl-storage/api/storage/batchQuery` |
-| 增量拉取 | `POST /proxy/nasl-storage/api/storage/new/incrQuery` |
-| 保存增量 | `POST /proxy/nasl-storage/api/storage/batchAction` |
-| 校验/修复 NASL | `/storage/checkNasl`、`/storage/fixNasl` |
-| 分支 | `/api/v1/branch/*`、`/api/v1/naslbranch/*` |
-| 工作副本 | `/proxy/nasl-storage/api/v1/workingcopy/*` |
-| 快照 | `/proxy/nasl-storage/api/v1/snapshot/*` |
-| 生成源码 | `POST /api/v1/app/exportCode` |
-| 预览编译 | `POST /api/v1/app/compileNaslToDist` |
-| 发布 | `POST /api/v1/app/deployments` |
-| 源码导出 | `POST /api/v1/appExport/export` |
-| SDD 规范文件 | `/api/v1/spec-driven/file/query|write` |
+| 读应用元信息 | NASL Storage 批量查询接口 |
+| 增量拉取 | NASL Storage 增量查询接口 |
+| 保存增量 | NASL Storage 批量写入接口 |
+| 校验/修复 NASL | NASL 校验/修复接口 |
+| 分支 | 分支接口族 |
+| 工作副本 | 工作副本接口族 |
+| 快照 | 快照接口族 |
+| 生成源码 | 生成服务导出源码接口 |
+| 预览编译 | 生成服务预览编译接口 |
+| 发布 | 平台部署创建接口 |
+| 源码导出 | 平台源码导出接口 |
+| SDD 规范文件 | 规范文件读写接口 |
 
 ### 16.3 建议的代码回看顺序
 

@@ -59,6 +59,8 @@
 
 横切：`coverage`（覆盖率/忽略项）、`prototype`（可交互原型）、`menus`（功能目录重建）、`build`（脚手架）。
 
+> 安全说明：`/wave.*`、`/speckit.*` 是内部产品命令名，不是 HTTP 路径；本文不列具体 URL、方法或参数。
+
 ### 0.4 三分钟版本
 
 > CodeWave SDD 解决的是「AI 写企业应用不可控」的问题。我们把研发过程拆成需求规范、技术设计、任务、代码四段，每段的产物是可校验的文件，而不是聊天记录。需求阶段用 EARS 句式把模糊需求变成可判定的验收条目；设计阶段把页面、实体、接口、路由、流程建模成结构化文档，并用 100 多个 checker 脚本校验跨层一致性；任务阶段把设计拆成原子任务；执行阶段由 Agent 逐个任务生成 Natural TS/TSX，经 `nasl check/parse` 转成 NASL，失败进自动测试与修复闭环。
@@ -208,7 +210,7 @@ flowchart TB
   end
 
   subgraph Server["spec-server（Koa + Socket.IO + ModuleRegistry）"]
-    Cmd["命令分流<br/>/speckit.* /wave.* /yui.* /api/*"]
+    Cmd["命令 + REST 分流<br/>/speckit.* /wave.* /yui.*"]
     Exec["SpecExecuteService<br/>阶段执行 + status.json"]
     Task["TaskService<br/>任务生成/执行/计费"]
     Snap["SnapshotService + GitManager<br/>before/after 快照"]
@@ -275,7 +277,7 @@ sequenceDiagram
   A-->>S: 返回结果
   S->>S: checker 校验；失败注入原因重试
   S-->>C: Socket 事件（进度/块/问题）
-  C->>S: 用户确认 → /api/spec/confirm
+  C->>S: 用户确认 → SDD 确认接口
   S->>NS: 提交 after 快照
   U->>C: 点「生成技术设计」→ /speckit.plan → 同理
   U->>C: 点「生成任务」→ /speckit.tasks
@@ -714,13 +716,13 @@ LLM 只输出「决策 JSON」（合并/引用/保留），脚本负责 apply。
 flowchart LR
   T["TaskManager<br/>原子任务"] --> P["prompt<br/>genView/genLogic/genProcess"]
   P --> L["LLM 生成<br/>src/app.*.ts(x)"]
-  L --> C["nasl check<br/>/check/tsx 语义检查"]
+  L --> C["nasl check<br/>语义检查接口"]
   C -->|失败| F["修复轮"]
   F --> L
-  C -->|通过| P2["nasl parse<br/>/parse/tsx → NASL AST"]
+  C -->|通过| P2["nasl parse<br/>→ NASL AST"]
   P2 --> S["平台同步<br/>update-app-in-ide / NASL Storage"]
   S --> IDE["IDE / 预览 / 发布"]
-  L --> C2["nasl compile<br/>/compile/tsx → Vue/JS"]
+  L --> C2["nasl compile<br/>→ Vue/JS"]
   C2 --> IDE
   IDE -->|反向| D["nasl download-app-from-ide<br/>→ src/ Natural TS"]
 ```
@@ -729,10 +731,10 @@ flowchart LR
 
 1. **TaskManager 取原子任务**，组装 prompt（`genView` / `genLogic` / `genProcess`…），要求输出 `src/app.*.ts(x)`；
 2. **LLM 生成 Natural TS/TSX**：`$View` / `$Logic` / `$Variable` 装饰器、`app.*` 命名空间、JSX；
-3. **`nasl check`**：`@nasl/cli` 把 `src/` 组合成 `fullNaturalTS`，调用 NASL 服务的 `/check/tsx` 做语义检查（不是只跑 tsc）；
-4. **`nasl parse`**：把 Natural TS 解析成 NASL AST JSON（`/parse/tsx`）；
+3. **`nasl check`**：`@nasl/cli` 把 `src/` 组合成 `fullNaturalTS`，调用 NASL 服务的语义检查接口（不是只跑 tsc）；
+4. **`nasl parse`**：把 Natural TS 解析成 NASL AST JSON；
 5. **平台同步**：`nasl update-app-in-ide`（Agent bash 里是 deny，由平台/受控流程执行）把 app 写回 IDE/NASL Storage；IDE 预览/发布仍走 NASL AST；
-6. **`nasl compile`**：编译成 Vue/JS（`/compile/tsx`），用于预览/构建；
+6. **`nasl compile`**：编译成 Vue/JS，用于预览/构建；
 7. **`nasl download-app-from-ide`**：反向把 IDE 应用拉成 `src/` Natural TS，用于启动/发消息前同步与 Code2Spec；
 8. **失败闭环**：`nasl check` 报错 → 修复轮 → 重跑；E2E/单测由 heal loop 负责。
 
@@ -961,7 +963,7 @@ heal loop 关键机制：
 - **after**：用户点「确认更新」后，删未确认文件 → 拉最新 src → 取 HEAD → 创建；
 - **不在 AI finally 里自动建 after**：因为「AI 跑完」不等于「用户接受」；
 - 未确认三文件：`result.json`（src 的 CodeAction）、`specs-changes.json`（specs 路径）、`unconfirmed-state.json`（快照 ID/git commit/变更路径）；
-- 回退：`POST /api/spec/snapshots/restore` → 沙箱 `git reset --hard <commit>`；
+- 回退：调用 SDD 快照回退接口 → 沙箱 `git reset --hard <commit>`；
 - 前端：`confirmChanges / cancelChanges / restoreCurrent / restoreTo / restoreCancelledChanges`。
 
 ### 9.9 可观测性
