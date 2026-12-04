@@ -18,7 +18,7 @@ keywordGroups:
   - title: 服务端
     items: [Node.js, Koa/express, Java, Rust, Worker Threads, Socket.IO, Docker]
   - title: 跨端 / 小程序
-    items: [双线程, JSBridge, Hybrid, Taro, React Native, 快应用, 鸿蒙]
+    items: [双线程, JSBridge, Hybrid, Taro, React Native, 快应用, 鸿蒙, Rust, rs-napi, wasm]
   - title: 前端架构 / 构建
     items: [Rspack, Monorepo, Webpack, Babel, Rust，rs-napi, wasm]
 ---
