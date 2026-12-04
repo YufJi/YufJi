@@ -77,6 +77,7 @@
 ### 修订记录
 
 - **2026-12-04 v2**：按最新代码修正语言服务描述——IDE 默认 NASL 原生 typer/checker，tsserver 为可选路径（`?tss-enabled=true`）；OQL 仍局部走 TS。同步修正问答库 Q11/Q31–Q38、复盘故事与简历项目文档。
+- **2026-12-04 v3**：澄清「TS 为载体」——NASL 的权威模型是 concept 树，Natural TS 只是文本表示；同步 Q3/Q11/01 §4.3。
 
 ### 分享前注意
 

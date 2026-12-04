@@ -46,7 +46,7 @@
 
 ### 0.2 三分钟版本（面试开场可直接用）
 
-> CodeWave 的核心不是「拖拽」，而是把企业应用的**结构化知识**沉淀成一种可编译、可校验、可版本化的 DSL。我们自研了 NASL：它用 TypeScript 作为载体语法，用一套 200 多个 concept 的元模型描述页面、逻辑、数据、流程和集成。IDE 负责可视化编辑和类型检查，语言服务直接在 NASL AST 上做类型推导、引用与校验（tsserver 作为可选路径保留）；生成器把 NASL 翻译成 React/Vue 工程；生成服务负责多版本、多端、离线和私有化交付。
+> CodeWave 的核心不是「拖拽」，而是把企业应用的**结构化知识**沉淀成一种可编译、可校验、可版本化的 DSL。我们自研了 NASL：它的权威模型是一套 200 多个 concept 的元模型，用来描述页面、逻辑、数据、流程和集成；文本表示（Natural TS）借用 TypeScript 语法，方便人读、diff 和 LLM 使用。IDE 负责可视化编辑和类型检查，语言服务直接在 NASL AST 上做类型推导、引用与校验（tsserver 作为可选路径保留）；生成器把 NASL 翻译成 React/Vue 工程；生成服务负责多版本、多端、离线和私有化交付。
 >
 > 我在里面主要做两块：一是平台的**全链路工程化与性能治理**（IDE 启动、语言服务、生成与发布链路）；二是 **CodeWave SDD**，把自然语言需求变成可校验的 Spec，再由 Agent 生成 NASL 应用。这两块共用同一条底层链路，所以我能从「需求怎么变成 Spec」一路讲到「代码怎么变成可部署的制品」。
 
@@ -427,7 +427,7 @@ App
 
 ### 4.3 类型系统与库
 
-- NASL 借用 TypeScript 语法，但**类型系统是自建的**：`String / Integer(Long) / Decimal / Boolean / Date / Time / DateTime`、`List<T> / Map<K,V>`，底层用 `nasl.core.*` 的类表达（`Long`、`Decimal` 等）。
+- NASL 的文本表示（Natural TS）借用 TypeScript 语法，但**类型系统是自建的**：`String / Integer(Long) / Decimal / Boolean / Date / Time / DateTime`、`List<T> / Map<K,V>`，底层用 `nasl.core.*` 的类表达（`Long`、`Decimal` 等）。
 - 标准库（`nasl.core`、`nasl.util`、`nasl.ui`）以 `.d.ts` 解析成 QName 类型定义（默认路径）；开启 tsserver 时也作为 lib 注入；组件库声明按依赖动态拉取。
 - OQL（对象查询语言）在 NASL 里有专门节点与编译：`sql\`...\`` → OQL AST → 类型检查 → SQL。
 
