@@ -7,3 +7,5 @@ dist-ssr
 *.local
 .vite
 public/diagrams
+.research
+.build/
