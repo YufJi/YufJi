@@ -18,7 +18,7 @@ keywordGroups:
   - title: 服务端
     items: [Node.js, Koa/express, Java, Rust, Worker Threads, Socket.IO, Docker]
   - title: 跨端 / 小程序
-    items: [双线程, JSBridge, Hybrid, Taro, React Native, 快应用, 鸿蒙]
+    items: [双线程, JSBridge, Hybrid, Taro, React Native, 快应用, 鸿蒙, Rust, rs-napi, wasm]
   - title: 前端架构 / 构建
     items: [Rspack, Monorepo, Webpack, Babel, Rust，rs-napi, wasm]
 ---
@@ -35,8 +35,8 @@ keywordGroups:
 ## 个人优势
 
 - **Agent/SDD**：负责 CodeWave + CodeWave SDD Agent 编排，规范驱动「需求澄清 → 技术设计 → 任务拆分 → 生码 → 验收」
-- **服务端开发**：Node.js，Java（AI 辅助开发）
 - **小程序引擎/跨端**：自研 Tiny 引擎，双线程、Bridge、多宿主；覆盖 H5、Hybrid、小程序、RN、快应用与鸿蒙
+- **服务端开发**：Node.js，Java（AI 辅助开发）
 - **开源贡献**：给 umi/mako、didi/dimina 贡献过代码
 
 ## 工作经历
