@@ -76,7 +76,7 @@
 
 ### 修订记录
 
-- **2026-12-04 v2**：按最新代码修正语言服务描述——IDE 默认 NASL 原生 typer/checker，tsserver 为可选路径（`?tss-enabled=true`）；OQL 仍局部走 TS。同步修正问答库与复盘。
+- **2026-12-04 v2**：按最新代码修正语言服务描述——IDE 默认 NASL 原生 typer/checker，tsserver 为可选路径（`?tss-enabled=true`）；OQL 仍局部走 TS。同步修正问答库 Q11/Q31–Q38、复盘故事与简历项目文档。
 
 ### 分享前注意
 
