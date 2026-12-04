@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { profile } from '../content/profile'
+import { copyText } from '../lib/clipboard'
 
 interface HeroProps {
   onOpenPalette: () => void
+  onNotify: (message: string) => void
 }
 
 function JsonLine({ n, indent = 0, children }: { n: number; indent?: number; children: ReactNode }) {
@@ -18,7 +20,15 @@ function JsonLine({ n, indent = 0, children }: { n: number; indent?: number; chi
   )
 }
 
-export function Hero({ onOpenPalette }: HeroProps) {
+export function Hero({ onOpenPalette, onNotify }: HeroProps) {
+  const wechat = profile.wechat
+
+  const handleCopyWechat = async () => {
+    if (!wechat) return
+    const ok = await copyText(wechat)
+    onNotify(ok ? `已复制微信号 ${wechat}` : '复制失败，请手动选择微信号')
+  }
+
   return (
     <section className="hero container" id="top">
       <div className="hero__grid">
@@ -63,11 +73,26 @@ export function Hero({ onOpenPalette }: HeroProps) {
 
           <p className="hero__status">
             <span className="status-dot" aria-hidden="true" />
-            在职 · 开放全栈机会
+            在职 · 开放跨端/全栈机会
             <span className="hero__status-sep" aria-hidden="true">
               /
             </span>
             <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            {wechat ? (
+              <>
+                <span className="hero__status-sep" aria-hidden="true">
+                  /
+                </span>
+                <button
+                  type="button"
+                  className="hero__wechat"
+                  onClick={() => void handleCopyWechat()}
+                  title="点击复制微信号"
+                >
+                  微信 {wechat}
+                </button>
+              </>
+            ) : null}
           </p>
         </div>
 

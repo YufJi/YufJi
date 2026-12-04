@@ -19,6 +19,6 @@ Here are some ideas to get you started:
 - 💼 [CodeWave](https://github.com/netease-lcap)
 - ❤️ Basketball
 - 🎮 NBA2K, League of Legends
-- ✉️ [简历](https://yufji.github.io/YufJi/)
+<!-- - ✉️ [简历](https://yufji.github.io/YufJi/) -->
 
 ![GitHub stats](https://github-stats-extended.vercel.app/api?username=YufJi&show_icons=true&theme=transparent)

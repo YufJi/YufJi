@@ -41,6 +41,13 @@ export function CommandPalette({
     onClose()
   }, [onClose, onNotify])
 
+  const handleCopyWechat = useCallback(async () => {
+    if (!profile.wechat) return
+    const ok = await copyText(profile.wechat)
+    onNotify(ok ? `已复制微信号 ${profile.wechat}` : '复制失败，请手动选择微信号')
+    onClose()
+  }, [onClose, onNotify])
+
   const items = useMemo<CommandItem[]>(() => {
     const sections: CommandItem[] = NAV_SECTIONS.map((section) => ({
       id: `nav-${section.id}`,
@@ -66,6 +73,21 @@ export function CommandPalette({
       },
     }))
 
+    const copyWechatActions: CommandItem[] = profile.wechat
+      ? [
+          {
+            id: 'copy-wechat',
+            label: '复制微信号',
+            kind: '操作',
+            hint: profile.wechat,
+            keywords: '微信 wechat 联系 复制',
+            run: () => {
+              void handleCopyWechat()
+            },
+          },
+        ]
+      : []
+
     const actions: CommandItem[] = [
       {
         id: 'copy-email',
@@ -77,6 +99,7 @@ export function CommandPalette({
           void handleCopyEmail()
         },
       },
+      ...copyWechatActions,
       {
         id: 'send-mail',
         label: '写邮件',
@@ -113,7 +136,7 @@ export function CommandPalette({
     ]
 
     return [...sections, ...projectItems, ...actions]
-  }, [handleCopyEmail, onClose, onGoToSection, onOpenProject])
+  }, [handleCopyEmail, handleCopyWechat, onClose, onGoToSection, onOpenProject])
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
@@ -178,7 +201,7 @@ export function CommandPalette({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="输入命令或搜索：项目 / 章节 / 邮箱"
+            placeholder="输入命令或搜索：项目 / 章节 / 邮箱 / 微信"
             aria-label="搜索命令"
             spellCheck={false}
             autoComplete="off"
@@ -188,7 +211,7 @@ export function CommandPalette({
 
         <ul className="palette__list" ref={listRef}>
           {filtered.length === 0 ? (
-            <li className="palette__empty">没有匹配的命令 · 试试「项目」「邮箱」「GitHub」</li>
+            <li className="palette__empty">没有匹配的命令 · 试试「项目」「邮箱」「微信」「GitHub」</li>
           ) : (
             filtered.map((item, index) => (
               <li key={item.id}>

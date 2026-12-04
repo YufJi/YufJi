@@ -1,24 +1,24 @@
 ---
 alias: YufJi
 role: 资深全栈开发工程师
-headline: 全栈开发工程师
+headline: （跨端/全栈）开发工程师
 github: https://github.com/YufJi
-openTo: 全栈开发工程师
+openTo: （跨端/全栈）开发工程师
 since: 2016
-summary: CodeWave 平台的 SDD Agent 编排；自研 Tiny 小程序引擎；跨端经验覆盖 H5 / Hybrid / 小程序 / RN / 快应用 / 鸿蒙。
-focus: [Agent, 跨端, 小程序, 前端架构]
+summary: CodeWave Coding Agent 平台（Agent IDE / Harness 编排）；Tiny 小程序引擎（开源项目）；跨端经验覆盖 H5 / Hybrid / 小程序 / RN / 快应用 / 鸿蒙。
+focus: [Agent Harness, 跨端, 小程序, 前端架构]
 advantageTags:
-  Agent/SDD: [SDD, Agent 编排]
+  Agent/Harness: [Agent Harness, OpenCode]
   服务端开发: [Node.js, ai 辅助开发, Java, Rust]
   小程序引擎/跨端: [双线程, Bridge, 多宿主, webview, RN]
   开源贡献: [mako, dimina]
 keywordGroups:
-  - title: Agent / SDD
-    items: [Spec-Driven Development, Speckit, Agent 编排, EARS, Code2Spec]
+  - title: Agent
+    items: [Agent Harness, Spec-Driven Development, Context Engineering, OpenCode Plugin, RAG, Git Worktree, Langfuse, Sandbox SDK]
   - title: 服务端
     items: [Node.js, Koa/express, Java, Rust, Worker Threads, Socket.IO, Docker]
   - title: 跨端 / 小程序
-    items: [双线程, JSBridge, Hybrid, Taro, React Native, 快应用, 鸿蒙]
+    items: [双线程, JSBridge, Hybrid, Taro, React Native, 快应用, 鸿蒙, Rust, rs-napi, wasm]
   - title: 前端架构 / 构建
     items: [Rspack, Monorepo, Webpack, Babel, Rust，rs-napi, wasm]
 ---
@@ -34,9 +34,9 @@ keywordGroups:
 
 ## 个人优势
 
-- **Agent/SDD**：负责 CodeWave + CodeWave SDD Agent 编排，规范驱动「需求澄清 → 技术设计 → 任务拆分 → 生码 → 验收」
+- **Agent / Harness**：参与 CodeWave Coding Agent 平台建设，贯通 Agent IDE（HITL、视觉上下文注入、多会话事务）、Harness 编排（Speckit 阶段树、生产护栏、上下文工程、多端确定性校验）与沙箱内确定性编译验证工具链
+- **小程序引擎/跨端**：开源 Tiny 引擎，双线程、Bridge、多宿主；覆盖 H5、Hybrid、小程序、RN、快应用与鸿蒙
 - **服务端开发**：Node.js，Java（AI 辅助开发）
-- **小程序引擎/跨端**：自研 Tiny 引擎，双线程、Bridge、多宿主；覆盖 H5、Hybrid、小程序、RN、快应用与鸿蒙
 - **开源贡献**：给 umi/mako、didi/dimina 贡献过代码
 
 ## 工作经历
@@ -47,7 +47,7 @@ CodeWave 智能研发平台
 
 <!-- project: codewave -->
 
-- **CodeWave SDD**：面向 NASL 低码应用的规范驱动研发 Agent，从需求与技术设计出发，完成任务拆解、应用生成与验收
+- **Coding Agent 平台（Harness 与 Agent IDE）**：面向私有全栈 DSL 构建长程 Coding Agent，覆盖声明式阶段编排、嵌入式 OpenCode 运行时与 17 个生产护栏插件、上下文工程、Git Worktree 并发预检、嵌入式本地 SDK 校验工具链与 E2E 自愈可观测闭环
 - **CodeWave**：低码平台的IDE、翻译器与制品体系，覆盖 Generator 生成服务与 SDK、Language Server、运行时 / 组件库、源码导出发布、依赖治理与基础库重构
 
 ### 杭州网易云音乐科技有限公司 ｜ 移动 web 前端 ｜ 2020.08 - 2023.01

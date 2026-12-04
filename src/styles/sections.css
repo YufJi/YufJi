@@ -131,7 +131,8 @@
   color: var(--fg-mute);
 }
 
-.hero__status a {
+.hero__status a,
+.hero__wechat {
   color: var(--fg-dim);
   border-bottom: 1px dashed rgba(232, 237, 243, 0.18);
   transition:
@@ -139,9 +140,20 @@
     border-color 0.2s ease;
 }
 
-.hero__status a:hover {
+.hero__status a:hover,
+.hero__wechat:hover {
   color: var(--accent);
   border-color: var(--accent-line);
+}
+
+.hero__wechat {
+  padding: 0;
+  border-top: 0;
+  border-right: 0;
+  border-left: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .hero__status-sep {
@@ -845,7 +857,8 @@
   color: var(--fg-dim);
 }
 
-.contact__email {
+.contact__email,
+.contact__wechat {
   color: var(--fg-dim);
 }
 

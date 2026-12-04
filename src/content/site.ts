@@ -9,7 +9,7 @@ const SITE = {
   keywords: [
     '御风',
     'YufJi',
-    '全栈开发工程师',
+    '跨端/全栈开发工程师',
     'Agent',
     'SDD',
     'Language Server',

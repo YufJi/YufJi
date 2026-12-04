@@ -120,7 +120,7 @@ export default function App() {
       <TopBar activeSection={activeSection} onOpenPalette={() => setPaletteOpen(true)} />
 
       <main>
-        <Hero onOpenPalette={() => setPaletteOpen(true)} />
+        <Hero onOpenPalette={() => setPaletteOpen(true)} onNotify={notify} />
 
         <section className="section container" id="capabilities" aria-labelledby="capabilities-title">
           <SectionHeading id="capabilities-title" index="01" label="CAPABILITIES" title="个人优势" note={`${profile.advantages.length} 项 · 简历原文`} />
