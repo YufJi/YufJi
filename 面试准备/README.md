@@ -54,7 +54,7 @@
 
 ### 主线 1：一份模型
 
-> NASL 是唯一应用模型；IDE、语言服务、生成器、AI 共用一份元数据。四种表示（JSON / Natural TS / Embedded TS / Textual）支撑存储、人读、可选 TS 诊断/生成器标注、文本比对。当前语言服务默认是 NASL 原生类型检查器，tsserver 为可选路径。
+> NASL 是唯一应用模型，概念树是权威模型。Natural TS 是 **SDD 生码的源码表示**（LLM 生成 TS/TSX → `nasl check/parse` → NASL），不是 IDE 的编辑格式；Embedded TS 只用于可选 tsserver / 生成器标注。语言服务默认是 NASL 原生 typer/checker，**不以 TS 为宿主语言**，tsserver 为可选路径。
 
 ### 主线 2：一条工具链
 
@@ -78,6 +78,7 @@
 
 - **2026-12-04 v2**：按最新代码修正语言服务描述——IDE 默认 NASL 原生 typer/checker，tsserver 为可选路径（`?tss-enabled=true`）；OQL 仍局部走 TS。同步修正问答库 Q11/Q31–Q38、复盘故事与简历项目文档。
 - **2026-12-04 v3**：澄清「TS 为载体」——NASL 的权威模型是 concept 树，Natural TS 只是文本表示；同步 Q3/Q11/01 §4.3。
+- **2026-12-04 v4**：按事实重新梳理——LS 完全不以 TS 为宿主语言；Natural TS 只是 SDD 生码的源码表示（LLM 生成 → `nasl check/parse` → NASL）。新增 02 §7.5 链路图，修正 Q4/Q5/01 §4.2。
 
 ### 分享前注意
 
@@ -110,7 +111,7 @@
 | --- | --- |
 | NASL | 网易应用特定语言，CodeWave 的 DSL/应用模型 |
 | concept | NASL 元模型节点类型 |
-| Natural TS / Embedded TS | 可读 TS 表示 / NASL 的 TS 表示（当前默认 LS 不全量生成，用于可选 tsserver 与生成器标注） |
+| Natural TS / Embedded TS | SDD 生码的 TS/TSX 源码表示 / 可选 TS 诊断与标注（不是 LS 宿主） |
 | IR | 生成器中间表示 |
 | 制品 | 可部署的应用包 |
 | Spec | 规范目录（requirements/plan/tasks/records） |

@@ -46,7 +46,7 @@
 
 ### 0.2 三分钟版本（面试开场可直接用）
 
-> CodeWave 的核心不是「拖拽」，而是把企业应用的**结构化知识**沉淀成一种可编译、可校验、可版本化的 DSL。我们自研了 NASL：它的权威模型是一套 200 多个 concept 的元模型，用来描述页面、逻辑、数据、流程和集成；文本表示（Natural TS）借用 TypeScript 语法，方便人读、diff 和 LLM 使用。IDE 负责可视化编辑和类型检查，语言服务直接在 NASL AST 上做类型推导、引用与校验（tsserver 作为可选路径保留）；生成器把 NASL 翻译成 React/Vue 工程；生成服务负责多版本、多端、离线和私有化交付。
+> CodeWave 的核心不是「拖拽」，而是把企业应用的**结构化知识**沉淀成一种可编译、可校验、可版本化的 DSL。我们自研了 NASL：它的权威模型是一套 200 多个 concept 的元模型，用来描述页面、逻辑、数据、流程和集成；Natural TS 是 SDD 生码的源码表示（LLM 生成 → parser → NASL），借用 TypeScript 语法方便生成、评审与 diff。IDE 负责可视化编辑和类型检查，语言服务直接在 NASL AST 上做类型推导、引用与校验（tsserver 作为可选路径保留）；生成器把 NASL 翻译成 React/Vue 工程；生成服务负责多版本、多端、离线和私有化交付。
 >
 > 我在里面主要做两块：一是平台的**全链路工程化与性能治理**（IDE 启动、语言服务、生成与发布链路）；二是 **CodeWave SDD**，把自然语言需求变成可校验的 Spec，再由 Agent 生成 NASL 应用。这两块共用同一条底层链路，所以我能从「需求怎么变成 Spec」一路讲到「代码怎么变成可部署的制品」。
 
@@ -74,7 +74,7 @@ CodeWave 面向**企业级应用研发**：客户是要在私有化/混合云环
 | 企业应用复杂度高、生命周期长 | 必须有**源码可读、可 diff、可导出**的模型，不能是黑盒配置 |
 | 私有化/信创交付 | 必须**离线可构建**：依赖预取、tarball、镜像分层、无外网安装 |
 | 多端（PC / H5 / 小程序） | 同一份模型要能按端生成，端、菜单、路由要统一建模 |
-| 业务人员 + 专业开发者混合 | 可视化与源码双形态，且**双向可逆**（Natural TS ⇄ 模型） |
+| 业务人员 + 专业开发者混合 | 可视化编辑 + SDD/源码工程（Natural TS）双形态 |
 | AI 辅助研发 | 模型必须结构化、可校验，Agent 才能稳定生成与验收 |
 
 ### 1.2 三条产品线（面试时建议这样区分）
@@ -90,7 +90,7 @@ CodeWave 面向**企业级应用研发**：客户是要在私有化/混合云环
 | 维度 | 表单/无码平台 | 通用代码生成器 | CodeWave |
 | --- | --- | --- | --- |
 | 应用模型 | 配置项 | 模板变量 | **DSL + 元模型**（可表达页面/逻辑/数据/流程/集成） |
-| 复杂逻辑 | 受限 | 弱 | 逻辑编排 + Natural TS，可写表达式、服务端逻辑 |
+| 复杂逻辑 | 受限 | 弱 | 逻辑编排 + SDD 生码（Natural TS → NASL），可写表达式、服务端逻辑 |
 | 源码 | 不可见 | 一次性生成 | **可导出、可回写、可 diff** |
 | 多端 | 单一 | 需多套模板 | 同一模型多端生成 |
 | AI | 辅助填表 | 生成片段 | **Spec 驱动 + Agent 编排 + 可验收** |
@@ -111,7 +111,7 @@ flowchart TB
 
   subgraph Model["模型层"]
     NASL["NASL 概念树<br/>App / Frontend / View / Logic / Entity / Process"]
-    NTS["Natural TS<br/>可读、可 diff、可回写"]
+    NTS["Natural TS<br/>SDD 生码 / 可读可 diff"]
     ETS["Embedded TS<br/>可选：tsserver / 生成器标注"]
   end
 
@@ -318,11 +318,11 @@ flowchart LR
 | 阶段 | 形态 | 载体 | 谁消费 |
 | --- | --- | --- | --- |
 | 编辑/存储 | NASL JSON 树 | `App` 对象 / `batchInstruct` | IDE、存储、生成器 |
-| 人读/评审/LLM | Natural TS | `.ts` / `.tsx` 文件 | 代码评审、Git、SDD Agent |
+| SDD 生码/评审/LLM | Natural TS | `.ts` / `.tsx` 文件 | LLM 生成、parser、Code2Spec |
 | 类型检查 | NASL 原生类型 | 自研 typer/checker + stdlib `.d.ts` | 语言服务（默认）；tsserver 可选 |
 | 交付 | 前端工程 | React/Vue 源码 / dist / 镜像 | 构建、部署、客户 |
 
-> 这四态是理解 CodeWave 的「钥匙」：**同一棵概念树，四种投影**。面试时如果能把「为什么需要四种、各自代价」讲清楚，基本就证明你真懂这个平台。
+> 注意：这几态**不是并列的一等公民**。概念树是权威模型；Natural TS 是 SDD 生码的源码表示；Embedded TS 是可选的 tsserver/标注路径。面试时能把「谁是权威、谁只是文本表示、谁已经不再是默认路径」讲清楚，才算真懂。
 
 ### 3.7 案例：一个「图书借阅」应用走完全链路
 
@@ -412,18 +412,27 @@ App
 
 规模：`nasl-concepts` 十余万行、222 个 concept（217 个带 `@concept`、1246 个 `@property`）；`App__` 单文件 6146 行、`ViewElement__` 4458 行——这也解释了为什么「模型层」是性能与兼容性的主战场。
 
-### 4.2 四种表示
+### 4.2 模型的表示：权威模型 + 按场景的文本表示
 
-| 表示 | 生成入口 | 用途 | 代价 |
+| 表示 | 角色 | 谁用 | 说明 |
 | --- | --- | --- | --- |
-| 对象模型（JSON） | `toJSON()` / `from()` | 存储、undo、diff、接口 | 不可读、不可 review |
-| Natural TS | `toNaturalTS()` | 人读、Git diff、LLM、代码评审 | 需要双向 parser，形态可能漂移 |
-| Embedded TS | `toEmbeddedTSFile()` | 可选 tsserver 诊断；生成器类型标注 | 体积大、生成成本高 |
-| Textual NASL | `toTextualNASL()` | 文本化存档/比对（如 OQL） | 使用面窄 |
+| 概念树（JSON） | **权威模型** | IDE / 语言服务 / 生成器 / 存储 | 唯一事实源；IDE 编辑、LS 检查、生成器消费都以它为准 |
+| Natural TS | **SDD 生码的源码表示** | LLM 生成 → parser/CLI → NASL；Code2Spec 读源码 | 借用 TS/TSX 语法，可读、可 diff；**不是 IDE 的日常编辑格式** |
+| Embedded TS | 历史 / 可选 | 可选 tsserver、生成器标注 | **不是语言服务的宿主语言**；默认不全量生成 |
+| Textual NASL | 文本化 | OQL / 存档 / 比对 | 使用面窄 |
 
-**双向可逆**是低码平台的关键诉求：业务人员可视化编辑，专业开发者可以用 Natural TS 读写同一份应用。为此 `parseNaturalTS` / `parseNaturalTSXView` 要能吃回自己生成的代码；`transform2BatchActions` 走 `parse → diff → apply` 三阶段，把文本改动转成 NASL 增量。
+> OQL 还有一类**局部 TS 类型片段**（后端 `typescriptBatch` 返回、前端 `ts-parser` 解析），它既不是 Embedded TS，也不是宿主语言，只是 OQL 检查的类型载体。
+>
+> 关键纠正：**Natural TS 不是「第二套一等公民模型」**。它的主要角色是 SDD 生码：LLM 生成 Natural TS/TSX → parser 解析成 NASL AST；IDE 里编辑的始终是概念树。`parseNaturalTS` / `toNaturalTS` 的双向能力服务于 SDD 生码与源码导入，不是「用户在 IDE 里用 TS 写应用」。
 
-> 设计取舍：Natural TS 不是「导出的一次性产物」，而是**第二套一等公民表示**。代价是要维护「生成形态」与「可解析形态」的一致性（openspec 规范就是为此写的）；收益是 Git、Code Review、AI 生成、源码导出全部打通。
+**为什么让 LLM 写 Natural TS 而不是直接写 NASL JSON？**
+
+- LLM 的训练数据里 TS/TSX 极其丰富，生成质量更稳；
+- 文本可读、可 diff、可 review，便于人工确认与 badcase 回流；
+- 解析器负责把 TS 语法收敛到 NASL 语义，模型不需要理解 NASL 的 JSON 结构；
+- 代价是「生成形态 / 解析形态」必须保持一致（openspec 规范就是为此写的）。
+
+> 设计取舍：**用 LLM 擅长的文本格式生成，用 parser 保证语义**。NASL AST 是权威，Natural TS 只是 SDD 的源码表示。
 
 ### 4.3 类型系统与库
 
@@ -582,10 +591,11 @@ Monorepo 包边界（与平台链路直接相关）：
 
 很多早期资料（包括一些旧文档）会说「语言服务把 NASL 编译成 TS，再复用 tsserver」。**当前 IDE 默认已经不是这样了。**
 
+- **TS 不是宿主语言**：语言服务不把 NASL 程序翻译成 TS；NASL AST 就是它直接消费的模型。
 - **IDE 默认路径**：NASL AST 直接做类型推导、引用、校验；**不生成全量 Embedded TS，也不启动 tsserver**。
 - **开关**：`useNaslServerFlags()` 从 URL `?tss-enabled=true` 或用户偏好 `tssEnabled` 读取，IDE 里默认 `false`（`stores/app.ts` 的默认偏好也是 false）。
 - **tsserver 路径**：只有显式开启时才走「全量生成 Embedded TS → ts-worker 里跑 tsserver → 诊断/补全/quickInfo」；它现在是**可选的兼容/增强路径**，不是主路径。生成器侧的 annotation 模式是另一条链路，不在 IDE 语言服务默认路径里。
-- **OQL 是局部例外**：OQL 仍会调用后端 `querydebug/generate/typescriptBatch` 拿类型片段，前端 `ts-parser` 解析成类型定义供 OQL 检查；这是**局部 TS**，不是全量应用 TS。
+- **OQL 是局部例外**：OQL 仍会调用后端 `querydebug/generate/typescriptBatch` 拿类型片段，前端 `ts-parser` 解析成类型定义供 OQL 检查；这是**局部类型片段**，不是程序宿主语言，也不是全量应用 TS。
 
 代码证据：
 
@@ -608,7 +618,7 @@ App（NASL AST）
   └─ DiagnosticManager                 // 诊断记录 → 节点 range
 ```
 
-- **stdlib 仍然是 TS `.d.ts`**：`nasl.core/util/ui/...` 的声明通过 `buildTsQNameDefs` 解析成 QName 定义，供 typer 使用；所以「TS 语法」仍被用作**声明格式**，但不再生成应用级 TS 文件。
+- **`.d.ts` 只是声明格式**：`nasl.core/util/ui/...` 的声明通过 `buildTsQNameDefs` 解析成 QName 定义，供 typer 使用；这不等于「以 TS 为宿主语言」——NASL 程序本身始终是概念树，也不生成应用级 TS 文件。
 - **OQL**：`waitOqlQueryComponentChildrenFinish` 先请求 OQL2TS，`oql-cache` 做 localforage 缓存；`enableCheckOQL()` 打开 OQL 检查；`ts-parser` 把返回的 TS 片段转成类型定义。
 - **可选 tsserver**：开启后 `toEmbeddedTSFile()` 全量生成、`ts-worker` 启动、诊断通过 `_fastFindMinRange` 映射回 NASL 节点，补全/quickInfo 走 TS。
 
@@ -1158,7 +1168,7 @@ sequenceDiagram
 ### 15.2 十分钟（平台深挖）
 
 1. **定位**（1 分钟）：企业级、私有化、多端、源码可导出；与无码/代码生成器的差异。
-2. **模型**（2 分钟）：NASL 概念树、四种表示、双向可逆、版本兼容。
+2. **模型**（2 分钟）：NASL 概念树、Natural TS（SDD 生码）、可选 TS、版本兼容。
 3. **IDE**（2 分钟）：文档状态 vs UI 状态、事件溯源、增量保存、撤销、多 Tab。
 4. **语言服务**（2 分钟）：为什么默认自研 typer/checker、QName 引用图、增量与时间分片；tsserver 是可选路径。
 5. **生成器**（2 分钟）：三条通路、IR、插件、模板、多端。
@@ -1167,7 +1177,7 @@ sequenceDiagram
 ### 15.3 三十分钟（按面试官兴趣展开）
 
 - 如果对方是**前端/IDE**：重点讲画布两代、拖拽落点、撤销、时间分片、内存治理。
-- 如果对方是**编译器/工具链**：重点讲 NASL 四态、自研 typer/checker、QName 引用图、OQL 局部 TS、可选 tsserver。
+- 如果对方是**编译器/工具链**：重点讲 NASL 模型、自研 typer/checker、QName 引用图、OQL 局部类型片段、可选 tsserver；以及 SDD 的 Natural TS → NASL。
 - 如果对方是**后端/架构**：重点讲生成服务、Worker/队列、发布编排、离线交付、多版本。
 - 如果对方是**AI/Agent**：重点讲 SDD（转 02），平台部分只讲「NASL 是可校验的中间表示」。
 
@@ -1182,7 +1192,7 @@ sequenceDiagram
 | NASL | 网易应用特定语言，CodeWave 的应用模型/DSL |
 | concept | NASL 元模型中的节点类型（页面、组件、实体、逻辑…） |
 | nodePath | 节点的稳定路径寻址，用于增量、撤销、定位 |
-| Natural TS | NASL 的可读 TS 表示，可双向转换 |
+| Natural TS | SDD 生码的源码表示（TS/TSX），parser 转成 NASL |
 | Embedded TS | NASL 的 TS 表示；当前默认 LS 不再全量生成，用于可选 tsserver 与生成器标注 |
 | IR | 生成器的中间表示（NASLAppIR） |
 | 制品 | 可部署的应用包（镜像/静态资源/数据库脚本） |

@@ -16,7 +16,7 @@
 - [4. 规范体系（文件级）](#4-规范体系文件级)
 - [5. Specify：需求规范生成](#5-specify需求规范生成)
 - [6. Plan：技术设计](#6-plan技术设计)
-- [7. Coverage / Tasks / Build / Menus](#7-coverage--tasks--build--menus)
+- [7. Coverage / Tasks / Build / Menus / Code 衔接](#7-coverage--tasks--build--menus--code-衔接)
 - [8. 执行引擎：把阶段树解释成 LLM / 脚本 / 命令](#8-执行引擎把阶段树解释成-llm--脚本--命令)
 - [9. Agent 运行时](#9-agent-运行时)
 - [10. 沙箱：SDD 的执行面](#10-沙箱sdd-的执行面)
@@ -35,7 +35,7 @@
 
 ### 0.1 是什么
 
-**CodeWave SDD 是一套「把自然语言需求编译成可校验、可分片消费、可回滚的规范（Spec），再由 Agent 依据规范生成 NASL 应用」的工程体系。**
+**CodeWave SDD 是一套「把自然语言需求编译成可校验、可分片消费、可回滚的规范（Spec），再由 Agent 生成 Natural TS/TSX、经 CLI/parser 转成 NASL 应用」的工程体系。**
 
 它不是「更长的 prompt」，而是：
 
@@ -55,13 +55,13 @@
 | Requirements | `/speckit.specify` | `requirements/` | 需求分析、功能目录、要点、验收、术语 |
 | Design | `/speckit.plan` | `plan/`（数据模型、前端、后端、流程） | 技术设计、接口契约、ER 图 |
 | Tasks | `/speckit.tasks` | `tasks/index.md` | 任务拆解（纯脚本） |
-| Code | `/wave.runAllTask` | `src/app.*.ts(x)` | Agent 逐原子任务生成 + 校验 + 修复 |
+| Code | `/wave.runAllTask` | `src/app.*.ts(x)`（Natural TS）→ NASL | LLM 生成 Natural TS + `nasl check/parse` + 修复 |
 
 横切：`coverage`（覆盖率/忽略项）、`prototype`（可交互原型）、`menus`（功能目录重建）、`build`（脚手架）。
 
 ### 0.4 三分钟版本
 
-> CodeWave SDD 解决的是「AI 写企业应用不可控」的问题。我们把研发过程拆成需求规范、技术设计、任务、代码四段，每段的产物是可校验的文件，而不是聊天记录。需求阶段用 EARS 句式把模糊需求变成可判定的验收条目；设计阶段把页面、实体、接口、路由、流程建模成结构化文档，并用 100 多个 checker 脚本校验跨层一致性；任务阶段把设计拆成原子任务；执行阶段由 Agent 逐个任务生成 NASL 代码，失败进自动测试与修复闭环。
+> CodeWave SDD 解决的是「AI 写企业应用不可控」的问题。我们把研发过程拆成需求规范、技术设计、任务、代码四段，每段的产物是可校验的文件，而不是聊天记录。需求阶段用 EARS 句式把模糊需求变成可判定的验收条目；设计阶段把页面、实体、接口、路由、流程建模成结构化文档，并用 100 多个 checker 脚本校验跨层一致性；任务阶段把设计拆成原子任务；执行阶段由 Agent 逐个任务生成 Natural TS/TSX，经 `nasl check/parse` 转成 NASL，失败进自动测试与修复闭环。
 >
 > 支撑这套流程的是 spec-server：它把阶段编排成静态可枚举的 phase 树，把不确定性交给模型、把确定性交给脚本；执行面放在 bwrap 沙箱里，用文件契约做阶段间状态，用快照做回滚，用 benchmark 做回归。最终目标是「可预期的 80 分」，而不是「偶尔 100 分」。
 
@@ -302,7 +302,7 @@ sequenceDiagram
 - 每个用户会话/应用一个 **sandbox**（bwrap 隔离），spec-server 跑在沙箱内或作为沙箱的控制面；
 - 多会话通过 **worktree** 并行（同一仓库不同工作树），`specs/` 写操作收敛到主区；
 - 模型请求走统一网关（`AGENT_BASE_URL`），便于计费、限流、灰度；
-- 规范文件与 NASL 代码同步到 NASL Storage，设计器可实时看到文件变化。
+- 规范文件与 Natural TS/NASL 应用同步到 NASL Storage，设计器可实时看到文件变化。
 
 ---
 
@@ -647,7 +647,7 @@ LLM 只输出「决策 JSON」（合并/引用/保留），脚本负责 apply。
 
 ---
 
-## 7. Coverage / Tasks / Build / Menus
+## 7. Coverage / Tasks / Build / Menus / Code 衔接
 
 ### 7.1 coverage：一个被复用的能力单元
 
@@ -705,6 +705,45 @@ LLM 只输出「决策 JSON」（合并/引用/保留），脚本负责 apply。
 - 与 specify 阶段三的区别：menus 命令是「重建」，specify 是「首次生成 + 评审」。
 
 > 这一组「小命令」体现了一个设计哲学：**主链负责从 0 到 1，小命令负责从 1 到 N 的增量维护**。
+
+### 7.5 Code：LLM 生成 Natural TS，再解析成 NASL
+
+这是 SDD 最容易被讲错的一段：**Code 阶段的产物不是 NASL JSON，而是 Natural TS/TSX 源码**。
+
+```mermaid
+flowchart LR
+  T["TaskManager<br/>原子任务"] --> P["prompt<br/>genView/genLogic/genProcess"]
+  P --> L["LLM 生成<br/>src/app.*.ts(x)"]
+  L --> C["nasl check<br/>/check/tsx 语义检查"]
+  C -->|失败| F["修复轮"]
+  F --> L
+  C -->|通过| P2["nasl parse<br/>/parse/tsx → NASL AST"]
+  P2 --> S["平台同步<br/>update-app-in-ide / NASL Storage"]
+  S --> IDE["IDE / 预览 / 发布"]
+  L --> C2["nasl compile<br/>/compile/tsx → Vue/JS"]
+  C2 --> IDE
+  IDE -->|反向| D["nasl download-app-from-ide<br/>→ src/ Natural TS"]
+```
+
+关键步骤：
+
+1. **TaskManager 取原子任务**，组装 prompt（`genView` / `genLogic` / `genProcess`…），要求输出 `src/app.*.ts(x)`；
+2. **LLM 生成 Natural TS/TSX**：`$View` / `$Logic` / `$Variable` 装饰器、`app.*` 命名空间、JSX；
+3. **`nasl check`**：`@nasl/cli` 把 `src/` 组合成 `fullNaturalTS`，调用 NASL 服务的 `/check/tsx` 做语义检查（不是只跑 tsc）；
+4. **`nasl parse`**：把 Natural TS 解析成 NASL AST JSON（`/parse/tsx`）；
+5. **平台同步**：`nasl update-app-in-ide`（Agent bash 里是 deny，由平台/受控流程执行）把 app 写回 IDE/NASL Storage；IDE 预览/发布仍走 NASL AST；
+6. **`nasl compile`**：编译成 Vue/JS（`/compile/tsx`），用于预览/构建；
+7. **`nasl download-app-from-ide`**：反向把 IDE 应用拉成 `src/` Natural TS，用于启动/发消息前同步与 Code2Spec；
+8. **失败闭环**：`nasl check` 报错 → 修复轮 → 重跑；E2E/单测由 heal loop 负责。
+
+为什么这样设计：
+
+- LLM 擅长 TS/TSX，不擅长 NASL JSON；
+- parser 是「语义闸门」：TS 语法写得再花，解析不过就不是合法 NASL；
+- Natural TS 可 diff、可 review，便于人工确认与 badcase 回流；
+- **IDE/LS/生成器仍以 NASL AST 为准**，Natural TS 只是 SDD 的源码表示。
+
+> 三个命令别混：`nasl check` 是语义检查，`nasl parse` 是转 AST，`nasl compile` 是转 Vue/JS。
 
 ---
 
@@ -1249,7 +1288,7 @@ legacy SDD 很重：六阶段 specify + 十一阶段 plan + 140 个文件。对�
 
 ### 15.1 三分钟
 
-> CodeWave SDD 是我负责的规范驱动研发 Agent。它解决的是「AI 写企业应用不可控」：我们把研发拆成需求规范、技术设计、任务、代码四段，每段产物是可校验的文件，不是聊天记录。需求阶段用 EARS 把模糊需求变成可判定的验收条目；设计阶段把页面、实体、接口、路由、流程建模成结构化文档，用 100 多个 checker 校验跨层一致性；执行阶段由 Agent 逐个原子任务生成 NASL 代码，失败进自动测试与修复闭环。
+> CodeWave SDD 是我负责的规范驱动研发 Agent。它解决的是「AI 写企业应用不可控」：我们把研发拆成需求规范、技术设计、任务、代码四段，每段产物是可校验的文件，不是聊天记录。需求阶段用 EARS 把模糊需求变成可判定的验收条目；设计阶段把页面、实体、接口、路由、流程建模成结构化文档，用 100 多个 checker 校验跨层一致性；执行阶段由 Agent 逐个原子任务生成 Natural TS/TSX，经 `nasl check/parse` 转成 NASL，失败进自动测试与修复闭环。
 >
 > 支撑它的是 spec-server：阶段树静态可枚举，模型负责理解/设计/生成，脚本负责建目录、推进状态、校验字段、拆任务；执行面在 bwrap 沙箱里，用文件契约做状态、用快照做回滚、用 benchmark 做回归。
 
@@ -1289,6 +1328,8 @@ legacy SDD 很重：六阶段 specify + 十一阶段 plan + 140 个文件。对�
 | `/wave.runAutoTest` / `/wave.runHealLoop` | 自动测试 / 修复闭环 |
 | `/wave.runRemoteDeploy` | 远端部署 |
 | `/wave.specSummary.*` | 摘要 |
+
+> SDD 生码链路的 CLI（`@nasl/cli`，`nasl.config.json` 的 `representation=NaturalTS`）：`nasl check`（语义检查）、`nasl parse`（转 NASL AST）、`nasl compile`（转 Vue/JS）、`nasl update-app-in-ide`（平台侧同步回 IDE）、`nasl download-app-from-ide`（反向拉取到 `src/` Natural TS）。
 
 ### 16.2 文件契约速查
 
