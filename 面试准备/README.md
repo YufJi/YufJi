@@ -117,7 +117,7 @@
 
 | 术语 | 含义 |
 | --- | --- |
-| NASL | 网易应用特定语言，CodeWave 的 DSL/应用模型 |
+| NASL | 应用特定语言，CodeWave 的 DSL/应用模型 |
 | concept | NASL 元模型节点类型 |
 | Natural TS / Embedded TS | SDD 生码的 TS/TSX 源码表示 / 可选 TS 诊断与标注（不是 LS 宿主） |
 | IR | 生成器中间表示 |
