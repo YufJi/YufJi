@@ -5,14 +5,15 @@ start: 2020-08
 end: null
 tagline: 对标微信小程序的开源引擎：内核只定义语义，胶水层只做协议，宿主层只负责环境。
 stats:
-  - { value: '121 / 125', label: 微信官方 demo 可启动, note: 96.8% }
-  - { value: '39', label: 内置组件标签, note: 全部落地 }
-  - { value: '147', label: 测试文件, note: 另有 Playwright 五段并行验收 }
-  - { value: '0.02%', label: 单行更新 payload, note: 相对首屏 }
+  - { value: '双线程三层架构', label: 内核 / 胶水 / 宿主收敛, note: 注入端口解耦 · 换宿主内核零改动 }
+  - { value: 'Rust HostCore', label: 跨端单状态机复用, note: iOS（UniFFI）· Web 调试器（WASM） }
+  - { value: '增量 Tree 协议', label: 低开销跨线程通信, note: tree.flow / patch · 宿主本地模板 diff }
+  - { value: '微信生态兼容', label: 编译器与组件全链路, note: 官方 Demo · Taro 3 · Vant · WeUI }
 highlights:
-  - 内核 / 胶水 / 宿主三层收敛，换宿主只需实现五个注入端口，内核零改动
-  - 微信官方 demo 121 / 125 页可启动，Taro 3、Vant Weapp、WeUI 示例可直接运行
-  - Rust HostCore 一套语义同时被 iOS（FFI）与 Web 调试器（wasm）复用
+  - 双线程三层收敛：内核只定义语义、胶水层只做协议与注入、宿主层承载环境状态，换宿主只需实现注入端口、内核零改动
+  - 增量跨线程通信：首屏 tree.flow 与更新 tree.patch 分离，宿主 pageframe 本地模板求值完成 DOM diff，大幅压缩跨线程更新负载
+  - Rust HostCore 跨端复用：单线程事件 / 动作状态机统一收口页面栈、路由与宿主 API，经 UniFFI 与 WASM 同时服务 iOS 与 Web 调试器
+  - 微信标准生态直跑：完整实现编译器、glass-easel 逻辑树、内置组件与样式作用域，微信官方 demo、Taro 3、Vant Weapp 与 WeUI 可直接运行
 links:
   - { label: GitHub · YufJi/tiny, href: 'https://github.com/YufJi/tiny' }
   - { label: 在线调试器, href: 'https://yufji.github.io/tiny/devtool/index.html' }
