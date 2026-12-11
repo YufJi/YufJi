@@ -6,15 +6,15 @@ start: 2023-02
 end: null
 tagline: 全栈 AI Coding Agent 平台：Harness 编排引擎、多会话 Agent IDE 与沙箱内确定性校验底座。
 stats:
-  - { value: '60+ 校验器', label: 确定性编排与校验, note: 声明式阶段树 · 双层自修闭环 }
-  - { value: '17 个插件', label: OpenCode 运行时护栏, note: 模型故障自愈 · 多通道无声交接 }
-  - { value: '2.2s → 0.3s', label: 沙箱本地校验编译, note: 5 并发内存 -80%（3.6G → 724M） }
-  - { value: '4 路 Worktree', label: 多会话并发隔离, note: 无污染合并预检 · 5 轮自动解冲突 }
+  - { value: 'Agent Harness', label: 声明式编排与护栏, note: 阶段树 · 生命周期插件 · 原子任务并发 }
+  - { value: 'Context 工程', label: 零预训练 DSL 治理, note: 渐进知识披露 · 多路 RAG · 视觉上下文 }
+  - { value: '沙箱工具链', label: 秒级校验与预览, note: 嵌入式本地 SDK · Mock · 独立进程隔离 }
+  - { value: 'IDE 与自研 LS', label: 大规模应用底座, note: 内存调度治理 · 原生 AST 增量推导 }
 highlights:
-  - Coding Agent Harness：声明式阶段树 + 原子任务并发调度，基于嵌入式 OpenCode 运行时、17 个生产级护栏插件与 60+ 确定性校验器
-  - 零预训练 DSL 上下文工程：渐进式 Tool Schema 披露 + 类 LRU 滑动遗忘、多路资产 RAG 与原型视觉框选剪枝 XML 注入
-  - 多会话并发 Agent IDE：单 Spec 4 路 Git Worktree 并发与 merge-tree 无污染预检，流式并发槽、断连对账与双域事务快照回滚
-  - 沙箱内确定性工具链：嵌入式本地 SDK（Unix Socket 多槽 Daemon 池 + Mock + 三段独立 PID 内存隔离），把编译校验与预览反馈压至亚秒级
+  - Coding Agent Harness：声明式阶段树、配置冻结与原子任务并发，结合嵌入式 OpenCode 生命周期护栏治理模型故障与中止污染
+  - 零预训练 DSL 上下文工程：动态 Schema 渐进知识披露与类 LRU 滑动遗忘、多路业务资产聚合 RAG 及原型视觉框选剪枝注入
+  - 并发安全与确定性反馈闭环：多会话 Worktree 无污染合并预检、嵌入式本地 SDK 多槽 Daemon 池与 E2E 自愈反哺
+  - 大规模应用底座与工程演进：Web IDE 内存与主线程调度治理、ts-server → 自研 LS 演进、编译内核同构单包化与基础库治理
 ---
 
 # CodeWave 智能研发平台
