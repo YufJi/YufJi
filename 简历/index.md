@@ -6,21 +6,21 @@ github: https://github.com/YufJi
 openTo: （跨端/全栈）开发工程师
 since: 2016
 summary: CodeWave Coding Agent 平台（Agent IDE / Harness 编排）；Tiny 小程序引擎（开源项目）；跨端经验覆盖 H5 / Hybrid / 小程序 / RN / 快应用 / 鸿蒙。
-focus: [Agent Harness, 跨端, 小程序, 前端架构]
+focus: [Agent Harness, 跨端, 小程序引擎, 前端架构]
 advantageTags:
-  Agent/Harness: [Agent Harness, OpenCode]
-  服务端开发: [Node.js, ai 辅助开发, Java, Rust]
-  小程序引擎/跨端: [双线程, Bridge, 多宿主, webview, RN]
-  开源贡献: [mako, dimina]
+  Agent/Harness: [Agent Harness, OpenCode SDK, Spec-Driven]
+  服务端开发: [Node.js, Worker/Daemon, Rust]
+  小程序引擎/跨端: [双线程架构, JSBridge, 多宿主容器, Rust/UniFFI, React Native]
+  开源贡献: [umijs/mako, didi/dimina]
 keywordGroups:
-  - title: Agent
-    items: [Agent Harness, Spec-Driven Development, Context Engineering, OpenCode Plugin, RAG, Git Worktree, Langfuse, Sandbox SDK]
-  - title: 服务端
-    items: [Node.js, Koa/express, Java, Rust, Worker Threads, Socket.IO, Docker]
-  - title: 跨端 / 小程序
-    items: [双线程, JSBridge, Hybrid, Taro, React Native, 快应用, 鸿蒙, Rust, rs-napi, wasm]
-  - title: 前端架构 / 构建
-    items: [Rspack, Monorepo, Webpack, Babel, Rust，rs-napi, wasm]
+  - title: Agent / Harness
+    items: [Agent Harness, Spec-Driven Development, OpenCode SDK / Plugin, E2E Self-Healing]
+  - title: 跨端 / 小程序引擎
+    items: [小程序双线程架构, glass-easel, React Custom Renderer, JSBridge 协议, WKWebView / JSCore, Hybrid 离线包, React Native, 快应用 / 鸿蒙卡片, Rust (UniFFI / WASM), Web Components]
+  - title: 编译与前端架构
+    items: [AST 编译转译, Rspack / SWC, Webpack / Rollup / Babel, Vue / React, Next.js (SSR), 微前端, cli, Monorepo]
+  - title: 服务端与系统基建
+    items: [Node.js, Koa / Express, Unix Domain Socket, Worker Threads / 多进程 Daemon, Socket.IO / WebSocket, AsyncLocalStorage, Docker, Playwright]
 ---
 
 # YufJi
